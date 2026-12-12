@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>视频评分（AI打分）</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="" class="logo" />
+        <div>
+          <div id="title" class="title">视频评分（AI打分）</div>
+          <div id="subtitle" class="sub">v1.9.31 · 免费试用 · 支持自有 Key</div>
+        </div>
+      </div>
+      <select id="langSel" class="lang-sel" aria-label="Language">
+        <option value="auto">Auto</option>
+        <option value="zh">中文</option>
+        <option value="en">EN</option>
+      </select>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <label id="lblEngine" class="lbl" for="engineSel">使用方式 / 引擎</label>
+        <select id="engineSel" class="ctrl">
+          <option value="hosted_trial">免费试用（30次/天）</option>
+          <option value="gemini_decisions">Gemini API Key</option>
+          <option value="openai_compat">其他 API Key（DeepSeek / OpenAI 等）</option>
+        </select>
+      </div>
+
+      <div id="hostedPane" class="pane">
+        <div id="quotaBadge" class="quota-box">今日剩余 30 / 30 次（缓存命中不消耗额度）</div>
+        <div class="row">
+          <label id="lblLicense" class="lbl" for="licenseKey">Pro 订阅即将上线（已有激活码可在此填入）</label>
+          <div class="key-row">
+            <input id="licenseKey" class="ctrl masked" type="text" autocomplete="off" spellcheck="false" placeholder="PRO-XXXX-XXXX" />
+            <button id="saveHostedBtn" class="btn primary" type="button">保存</button>
+          </div>
+        </div>
+        <div id="hostedTip" class="mini-tip">
+          如显示「重试」，可切换「Gemini API Key」申请免费额度，或填入自己的 API Key（如 DeepSeek API）。
+        </div>
+      </div>
+
+      <div id="geminiPane" class="pane hidden">
+        <div class="row-top">
+          <label class="lbl" for="geminiKey">Gemini API Key</label>
+          <a id="geminiKeyLink" class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">申请免费 Key ↗</a>
+        </div>
+        <div class="key-row">
+          <input id="geminiKey" class="ctrl masked" type="text" autocomplete="off" spellcheck="false" placeholder="AIza..." />
+          <button id="saveGeminiBtn" class="btn primary" type="button">保存</button>
+        </div>
+      </div>
+
+      <div id="oaiPane" class="pane hidden">
+        <div class="row">
+          <label id="lblBaseUrl" class="lbl" for="oaiUrl">Base URL</label>
+          <input id="oaiUrl" class="ctrl" type="text" placeholder="Base URL" />
+        </div>
+        <div class="row">
+          <label id="lblModel" class="lbl" for="oaiModel">模型名</label>
+          <input id="oaiModel" class="ctrl" type="text" placeholder="deepseek-flash" />
+        </div>
+        <div class="row-top">
+          <label class="lbl" for="oaiKey">API Key</label>
+          <a id="oaiKeyLink" class="link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">DeepSeek Key ↗</a>
+        </div>
+        <div class="key-row">
+          <input id="oaiKey" class="ctrl masked" type="text" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+          <button id="saveOaiBtn" class="btn primary" type="button">保存</button>
+        </div>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </section>
+
+    <div class="actions">
+      <button id="openDockBtn" class="btn full" type="button">⚙️ 打开当前页完整设置</button>
+    </div>
+
+    <footer id="platformLinks" class="platforms">
+      <a href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer">B站</a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a href="https://www.xiaohongshu.com/explore" target="_blank" rel="noopener noreferrer">小红书</a>
+      <a href="https://www.douyin.com/" target="_blank" rel="noopener noreferrer">抖音</a>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "manifest_version": 3,
+  "version": "1.9.31",
+  "default_locale": "zh_CN",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
+  "description": "__MSG_extDesc__",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://www.bilibili.com/*",
+    "*://search.bilibili.com/*",
+    "*://space.bilibili.com/*",
+    "*://api.bilibili.com/*",
+    "*://*.hdslb.com/*",
+    "*://www.youtube.com/*",
+    "*://youtube.com/*",
+    "*://*.ytimg.com/*",
+    "*://www.xiaohongshu.com/*",
+    "*://edith.xiaohongshu.com/*",
+    "*://*.xhscdn.com/*",
+    "*://www.douyin.com/*",
+    "*://*.douyinpic.com/*",
+    "*://*.byteimg.com/*",
+    "*://*.pstatp.com/*",
+    "*://*.snssdk.com/*",
+    "*://*.ibytedtos.com/*",
+    "*://generativelanguage.googleapis.com/*",
+    "*://api.deepseek.com/*",
+    "https://ai-content-scorer-proxy.your-subdomain.workers.dev/*"
+  ],
+  "optional_host_permissions": [
+    "http://localhost:11434/*",
+    "*://openrouter.ai/*",
+    "*://*.dashscope.aliyuncs.com/*",
+    "*://open.bigmodel.cn/*",
+    "*://api.openai.com/*",
+    "*://api.moonshot.cn/*",
+    "*://api.siliconflow.cn/*",
+    "*://api.groq.com/*",
+    "*://api.x.ai/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://www.douyin.com/*"],
+      "js": ["douyin-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://www.bilibili.com/*",
+        "*://search.bilibili.com/*",
+        "*://space.bilibili.com/*",
+        "*://www.youtube.com/*",
+        "*://www.xiaohongshu.com/*",
+        "*://www.douyin.com/*"
+      ],
+      "js": ["ext-shim.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

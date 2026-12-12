@@ -1,0 +1,16 @@
+name = "ai-content-scorer-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+FREE_DAILY_LIMIT = "30"
+FREE_MONTHLY_GLOBAL_LIMIT = "30000"
+PRO_DAILY_LIMIT = "200"
+CACHE_TTL_SECONDS = "604800"
+GEMINI_MODEL = "gemini-decision-1"
+DEEPSEEK_MODEL = "deepseek-flash"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-content-scorer-db"
+database_id = "REPLACE_WITH_YOUR_D1_ID"

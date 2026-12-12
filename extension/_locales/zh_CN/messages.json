@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "AI 视频图文评分与广告识别 | B站/YouTube/小红书/抖音"
+  },
+  "extShortName": {
+    "message": "AI 内容评分"
+  },
+  "extDesc": {
+    "message": "用 Gemini Decisions API 或 DeepSeek / OpenAI 兼容接口，为 B站、YouTube、小红书与抖音智能评分，识别商业软广与标题党。"
+  }
+}
