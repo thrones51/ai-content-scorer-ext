@@ -1,32 +1,38 @@
 # AI Content Scorer — Manifest V3 Browser Extension (Chrome + Edge)
 
-单代码库同时支持 **Google Chrome** 与 **Microsoft Edge** 的 Manifest V3 浏览器扩展（当前版本：`v1.9.32`），为 **YouTube、B站（Bilibili）、小红书（RedNote）、抖音（Douyin）** 网页端提供点击前多模态 AI 评分与软广/暗广识别。
+**English** | [简体中文](./README_ZH.md)
 
-## 核心特性
-- **4 平台全支持**：YouTube（含 Shorts 悬停/暂停显隐徽章）、B站、小红书（RedNote）、抖音（含 `MAIN` world 网络拦截与 SSR/React Fiber 元数据回传）。
-- **三种引擎模式**：
-  1. **托管免费试用（30 次/天）**：开箱即用免填 Key，基于 Cloudflare Workers + D1 共享缓存（命中不扣次），主力 `gemini-decision-1` 超时自动降级 `deepseek-flash`。
-  2. **自有 Gemini API Key（永久免费）**：填入 Google AI Studio 免费 Key 直连，支持短视频原生画面分析与 `gemini-3.5-flash-lite` 锐评。
-  3. **其他 OpenAI 兼容 API**：支持 DeepSeek、OpenRouter、Qwen、GLM、OpenAI、Kimi、本地 Ollama 等，密钥仅保存在浏览器本地 `chrome.storage.local`。
-- **防打扰浏览体验**：支持后台标签页继续自动扫描、低分视频显示自定义（默认保持原样，可选半透明变暗）、分层评分榜单与中英双语实时切换。
-- **最小权限合规**：仅申请 `storage` 与目标站点 / 对应 API 域名权限，不包含通配符权限；详见 [隐私政策 (PRIVACY.md)](./PRIVACY.md)。
+A single-codebase Manifest V3 browser extension for **Google Chrome** and **Microsoft Edge** (current version: `v1.9.32`) that delivers pre-click multimodal AI scoring and undisclosed-ad detection on **YouTube, Bilibili, RedNote (Xiaohongshu), and Douyin**.
 
-## 本地加载测试（Chrome / Edge）
-1. **Chrome**：地址栏打开 `chrome://extensions`，打开右上角 **开发者模式**，点击 **加载已解压的扩展程序**，选择本项目的 `extension/` 目录。
-2. **Edge**：地址栏打开 `edge://extensions`，打开左侧 **开发人员模式**，点击 **加载解压缩的扩展**，选择本项目的 `extension/` 目录。
-3. 点击浏览器工具栏中的 **AI Scorer** 图标，即可使用免费试用或填入自己的 API Key。
+## Key Features
+- **4 Platforms Supported**: YouTube (including hover/pause-revealed Shorts badges), Bilibili, RedNote (Xiaohongshu), and Douyin (with a `MAIN`-world network hook and SSR/React Fiber metadata relay).
+- **Three Engine Modes**:
+  1. **Hosted Free Trial (30/day)**: Works out of the box with no API key required, backed by Cloudflare Workers + D1 shared caching (cache hits don't consume daily quota) with `gemini-decision-1` primary and automatic `deepseek-flash` failover on timeout.
+  2. **Own Gemini API Key (Forever Free)**: Connect directly using a free Google AI Studio key, with native short-video visual analysis and `gemini-3.5-flash-lite` critiques.
+  3. **OpenAI-Compatible APIs**: Supports DeepSeek, OpenRouter, Qwen, GLM, OpenAI, Kimi, local Ollama, and more. Keys are stored locally in `chrome.storage.local` only.
+- **Non-Intrusive Browsing**: Background-tab auto-scanning, customizable low-score card display (default: Keep Normal; optional dim), tiered score leaderboard, and instant English/Chinese UI switching.
+- **Minimal Permissions**: Requests only `storage` and specific target-site / API host permissions—no wildcard `<all_urls>` access. See [Privacy Policy (PRIVACY.md)](./PRIVACY.md).
 
-## 目录结构
-- `extension/` — 可直接加载与打包上架的 MV3 扩展本体
-  - `manifest.json` — MV3 扩展清单（`default_locale: "en"`，`v1.9.32`）
-  - `background.js` — MV3 Service Worker（承接跨域请求与图片抓取）
-  - `douyin-hook.js` — 抖音 `MAIN` world `document_start` 钩子
-  - `ext-shim.js` — `chrome.storage.local` 预加载与同步桥接层
-  - `content.js` — 4 平台核心评分与 UI 逻辑
-  - `popup.html` / `popup.css` / `popup.js` — 双语工具栏快速配置弹窗
-  - `_locales/en/` & `_locales/zh_CN/` — 商店多语言清单
-  - `icons/` — 16 / 32 / 48 / 128 PNG 图标
-- `worker/` — Cloudflare Workers + D1 托管试用后端模板（含缓存、限流与 Gemini→DeepSeek 自动降级）
-- `scripts/sync-content.py` — 从油猴脚本同步生成 `extension/content.js` 的工具脚本
-- `PRIVACY.md` — 中英文公开隐私政策
-- `STORE_LISTING.md` — Chrome Web Store 与 Edge Add-ons 双语上架文案
+## Load Unpacked Locally (Chrome / Edge)
+1. **Chrome**: Open `chrome://extensions`, enable **Developer mode** in the top-right corner, click **Load unpacked**, and select this repository's `extension/` folder.
+2. **Edge**: Open `edge://extensions`, enable **Developer mode** in the left sidebar, click **Load unpacked**, and select this repository's `extension/` folder.
+3. Click the **AI Scorer** icon in your browser toolbar to start with the Hosted Free Trial or enter your own API key.
+
+## Repository Structure
+- `extension/` — Ready-to-load and store-ready Manifest V3 extension
+  - `manifest.json` — MV3 manifest (`default_locale: "en"`, `v1.9.32`)
+  - `background.js` — MV3 Service Worker (cross-origin API requests & image fetching)
+  - `douyin-hook.js` — Douyin `MAIN`-world `document_start` hook
+  - `ext-shim.js` — `chrome.storage.local` preload and sync bridge
+  - `content.js` — Core 4-platform scoring engine & UI
+  - `popup.html` / `popup.css` / `popup.js` — Bilingual toolbar quick-config popup
+  - `_locales/en/` & `_locales/zh_CN/` — Localized store metadata
+  - `icons/` — 16 / 32 / 48 / 128 PNG icons
+- `worker/` — Cloudflare Workers + D1 hosted-trial backend template (caching, rate limiting, and Gemini → DeepSeek failover)
+- `scripts/sync-content.py` — Script for syncing `extension/content.js` from the userscript source
+- `PRIVACY.md` — Bilingual public privacy policy
+- `STORE_LISTING.md` — Bilingual Chrome Web Store & Microsoft Edge Add-ons listing copy
+- `README_ZH.md` — Chinese README
+
+## Related
+Looking for the standalone Tampermonkey / Violentmonkey userscript? Visit [thrones51/ai-content-scorer](https://github.com/thrones51/ai-content-scorer).
