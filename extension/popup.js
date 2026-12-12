@@ -37,8 +37,9 @@ function getOrCreateInstallId(existing) {
 }
 
 function applyI18n() {
+  const ver = (chrome.runtime?.getManifest?.()?.version) || '1.9.32';
   $('title').textContent = L('视频评分（AI打分）', 'Video Scorer (AI)');
-  $('subtitle').textContent = L('v1.9.31 · 免费试用 · 支持自有 Key', 'v1.9.31 · Free Trial · Own Key');
+  $('subtitle').textContent = L(`v${ver} · 免费试用 · 支持自有 Key`, `v${ver} · Free Trial · Own Key`);
   $('lblEngine').textContent = L('使用方式 / 引擎', 'Mode / Engine');
   $('engineSel').options[0].textContent = L('免费试用（30次/天）', 'Free Trial (30/day)');
   $('engineSel').options[1].textContent = L('Gemini API Key', 'Gemini API Key');
@@ -56,6 +57,10 @@ function applyI18n() {
   $('oaiKeyLink').textContent = L('DeepSeek Key ↗', 'DeepSeek Key ↗');
   $('saveOaiBtn').textContent = L('保存', 'Save');
   $('openDockBtn').textContent = L('⚙️ 打开当前页完整设置', '⚙️ Open In-Page Settings');
+  const pLinks = document.querySelectorAll('#platformLinks a');
+  if (pLinks[0]) pLinks[0].textContent = L('B站', 'Bilibili');
+  if (pLinks[2]) pLinks[2].textContent = L('小红书', 'RedNote');
+  if (pLinks[3]) pLinks[3].textContent = L('抖音', 'Douyin');
 }
 
 function showStatus(msg, isWarn = false) {
@@ -204,7 +209,7 @@ $('openDockBtn').addEventListener('click', async () => {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab || !tab.id) {
-      showStatus(L('请先打开 B站 / YouTube / 小红书 / 抖音页面', 'Open Bilibili / YouTube / XHS / Douyin first'), true);
+      showStatus(L('请先打开 B站 / YouTube / 小红书 / 抖音页面', 'Open Bilibili / YouTube / RedNote / Douyin first'), true);
       return;
     }
     chrome.tabs.sendMessage(tab.id, { type: 'OPEN_DOCK_SETTINGS' }, (res) => {

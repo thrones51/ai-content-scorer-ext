@@ -30,10 +30,10 @@
 ## 2. English Store Listing (Chrome Web Store / Edge Add-ons en)
 
 ### Extension Name
-`AI Content Scorer & Ad Detector | YouTube, Bilibili, Xiaohongshu & Douyin`
+`AI Content Scorer & Ad Detector | YouTube, Bilibili, RedNote & Douyin`
 
 ### Short Description (<= 132 chars)
-`Save time, spot stealth ads & filter AI slop before you click. Fast AI scoring & 1-line critiques for YouTube, Bilibili, XHS & Douyin.`
+`Score videos & posts before you click on YouTube, Bilibili, RedNote and Douyin. Spot ads, clickbait and AI slop instantly.`
 
 ### Full Description
 Tired of clicking into clickbait thumbnails, disguised sponsorships, and mass-produced AI slop?
@@ -43,7 +43,7 @@ Tired of clicking into clickbait thumbnails, disguised sponsorships, and mass-pr
 **Key Features**
 - **Pre-Click Feed Screening**: Score badges right on feed cards, with optional subtle dimming for low-score/skip items (hover to restore).
 - **Stealth Ad & AI-Slop Detection**: Separates genuine content from disguised brand plugs, clickbait, and templated AI slop—while fairly rating genuinely creative sponsored content.
-- **4 Platforms in One**: Works across YouTube (including Shorts), Bilibili, Xiaohongshu, and Douyin.
+- **4 Platforms in One**: Works across YouTube (including Shorts), Bilibili, RedNote, and Douyin.
 - **Flexible Dual Engines (BYOK)**: Built for fast Google Gemini Decisions API (free tier available via Google AI Studio), plus DeepSeek, OpenRouter, OpenAI, and local Ollama.
 - **Tiered Ranking Drawer**: Sort scored cards on the current page into Top Picks, Watchable, Sponsored, and Skip—with one-click "No Ads" filtering and card locator.
 
@@ -57,7 +57,7 @@ Tired of clicking into clickbait thumbnails, disguised sponsorships, and mass-pr
 ## 3. 商店审核逐项权限说明（Single Purpose & Permission Justifications）
 
 ### Single Purpose Description（单一用途说明）
-`Evaluate public videos and posts on YouTube, Bilibili, Xiaohongshu, and Douyin using user-configured AI APIs to display pre-click quality scores, sponsored-ad indicators, and brief critiques.`
+`Evaluate public videos and posts on YouTube, Bilibili, RedNote, and Douyin using user-configured AI APIs to display pre-click quality scores, sponsored-ad indicators, and brief critiques.`
 
 ### Permission Justifications
 - **`storage`**: Stores user-configured API keys, selected AI engine/preset, language preference, floating dock position, and local score cache (`chrome.storage.local`) so users do not re-score the same video repeatedly.

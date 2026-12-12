@@ -72,7 +72,7 @@ HOSTED_HELPER_JS = r"""
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.31',
+      'X-Client-Version': '1.9.32',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
@@ -432,6 +432,47 @@ def write_content_js(src: str):
     )
     if old_shorts_pos in body:
         body = body.replace(old_shorts_pos, new_shorts_pos, 1)
+
+    # Allow auto-scan to keep running in background tabs
+    body = body.replace(
+        "    if (getAutoScanEnabled() && !document.hidden) {",
+        "    if (getAutoScanEnabled()) {",
+        1,
+    )
+    body = body.replace(
+        "        if (!getAutoScanEnabled() || document.hidden || autoScan.pausedByError) break;",
+        "        if (!getAutoScanEnabled() || autoScan.pausedByError) break;",
+        1,
+    )
+    body = body.replace(
+        "    if (!getAutoScanEnabled() || document.hidden || autoScan.pausedByError) return;",
+        "    if (!getAutoScanEnabled() || autoScan.pausedByError) return;",
+        1,
+    )
+    body = body.replace(
+        "      if (!btn.isConnected || !getAutoScanEnabled() || document.hidden || autoScan.pausedByError) return;",
+        "      if (!btn.isConnected || !getAutoScanEnabled() || autoScan.pausedByError) return;",
+        1,
+    )
+    old_vis = (
+        "  document.addEventListener('visibilitychange', () => {\n"
+        "    if (document.hidden) {\n"
+        "      clearAutoTimersAndQueue();\n"
+        "      updateAutoScanUI();\n"
+        "    } else if (getAutoScanEnabled() && !autoScan.pausedByError && autoScan.count < getAutoScanCap()) {\n"
+        "      reobserveVisibleButtons();\n"
+        "    }\n"
+        "  });"
+    )
+    new_vis = (
+        "  document.addEventListener('visibilitychange', () => {\n"
+        "    if (!document.hidden && getAutoScanEnabled() && !autoScan.pausedByError && autoScan.count < getAutoScanCap()) {\n"
+        "      reobserveVisibleButtons();\n"
+        "    }\n"
+        "  });"
+    )
+    if old_vis in body:
+        body = body.replace(old_vis, new_vis, 1)
 
     # 6. Bridge Douyin MAIN-world hook messages
     old_dy = "  if (IS_DY) {\n    installDouyinNetworkHook();\n  }"

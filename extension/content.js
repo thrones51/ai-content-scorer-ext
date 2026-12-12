@@ -348,7 +348,7 @@ window.__aiScorerReadyPromise.then(function () {
   ];
 
   const PLATFORM_NAMES = { bili: 'B站', yt: 'YouTube', xhs: '小红书', dy: '抖音' };
-  const PLATFORM_NAMES_EN = { bili: 'Bilibili', yt: 'YouTube', xhs: 'Xiaohongshu', dy: 'Douyin' };
+  const PLATFORM_NAMES_EN = { bili: 'Bilibili', yt: 'YouTube', xhs: 'RedNote', dy: 'Douyin' };
   const AUTO_SCAN_CAP_OPTS = [
     ['8', '最多 8 条/页', 'Max 8 / page'],
     ['16', '最多 16 条/页', 'Max 16 / page'],
@@ -1391,7 +1391,7 @@ window.__aiScorerReadyPromise.then(function () {
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.31',
+      'X-Client-Version': '1.9.32',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
@@ -3814,7 +3814,7 @@ window.__aiScorerReadyPromise.then(function () {
     autoScan.consecutiveErrors = 0;
     if (clearSnapshots) pageCardSnapshots.clear();
     updateAutoScanUI();
-    if (getAutoScanEnabled() && !document.hidden) {
+    if (getAutoScanEnabled()) {
       reobserveVisibleButtons();
     }
   }
@@ -3839,7 +3839,7 @@ window.__aiScorerReadyPromise.then(function () {
     updateAutoScanUI();
     try {
       while (autoScan.queue.length > 0) {
-        if (!getAutoScanEnabled() || document.hidden || autoScan.pausedByError) break;
+        if (!getAutoScanEnabled() || autoScan.pausedByError) break;
         if (autoScan.count >= getAutoScanCap()) {
           clearAutoTimersAndQueue();
           break;
@@ -3896,7 +3896,7 @@ window.__aiScorerReadyPromise.then(function () {
   function scheduleAutoDwell(btn) {
     const vid = btn?.dataset?.vid;
     if (!vid || btn.dataset.inline === '1') return;
-    if (!getAutoScanEnabled() || document.hidden || autoScan.pausedByError) return;
+    if (!getAutoScanEnabled() || autoScan.pausedByError) return;
     if (autoScan.count >= getAutoScanCap()) return;
     if (autoScan.dwellTimers.has(btn) || autoScan.queuedIds.has(vid)) return;
     const cache = loadCache();
@@ -3904,7 +3904,7 @@ window.__aiScorerReadyPromise.then(function () {
 
     const timer = setTimeout(() => {
       autoScan.dwellTimers.delete(btn);
-      if (!btn.isConnected || !getAutoScanEnabled() || document.hidden || autoScan.pausedByError) return;
+      if (!btn.isConnected || !getAutoScanEnabled() || autoScan.pausedByError) return;
       if (autoScan.count >= getAutoScanCap()) return;
       const latest = loadCache();
       if (latest[makeCacheKey(PLATFORM, vid)] || autoScan.queuedIds.has(vid)) return;
@@ -3952,10 +3952,7 @@ window.__aiScorerReadyPromise.then(function () {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      clearAutoTimersAndQueue();
-      updateAutoScanUI();
-    } else if (getAutoScanEnabled() && !autoScan.pausedByError && autoScan.count < getAutoScanCap()) {
+    if (!document.hidden && getAutoScanEnabled() && !autoScan.pausedByError && autoScan.count < getAutoScanCap()) {
       reobserveVisibleButtons();
     }
   });
@@ -5415,7 +5412,7 @@ window.__aiScorerReadyPromise.then(function () {
     updateCacheCountUI();
 
     clrBtn.addEventListener('click', () => {
-      if (confirm(L('确定清空所有已缓存的 B站、YouTube、小红书 & 抖音评分记录吗？', 'Clear all cached scores for Bilibili, YouTube, Xiaohongshu & Douyin?'))) {
+      if (confirm(L('确定清空所有已缓存的 B站、YouTube、小红书 & 抖音评分记录吗？', 'Clear all cached scores for Bilibili, YouTube, RedNote & Douyin?'))) {
         GM_setValue(SK.cache, '{}');
         restoreInPlaceSort();
         updateCacheCountUI();

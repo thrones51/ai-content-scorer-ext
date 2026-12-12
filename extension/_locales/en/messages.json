@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "AI Content Scorer & Ad Detector | YouTube, Bilibili, Xiaohongshu & Douyin"
+    "message": "AI Content Scorer & Ad Detector | YouTube, Bilibili, RedNote & Douyin"
   },
   "extShortName": {
-    "message": "AI Content Scorer"
+    "message": "AI Scorer"
   },
   "extDesc": {
-    "message": "Score videos and posts using Gemini Decisions API or DeepSeek / OpenAI-compatible APIs to spot sponsored ads, clickbait, and high-value content."
+    "message": "Score videos & posts before you click on YouTube, Bilibili, RedNote and Douyin. Spot ads, clickbait and AI slop instantly."
   }
 }
