@@ -39,21 +39,21 @@
 `Score videos & posts before you click on YouTube, Bilibili, RedNote and Douyin. Spot ads, clickbait and AI slop instantly.`
 
 ### Full Description
-Tired of clicking into clickbait thumbnails, disguised sponsorships, and mass-produced AI slop?
+Tired of wasting time on clickbait thumbnails, disguised sponsorships, and mass-produced AI slop?
 
-**AI Content Scorer & Ad Detector** evaluates videos and posts **before you click**, combining titles, captions/post text, thumbnails/storyboards, and engagement ratios into a fast **0–10 quality score, category tag (Info / Ent / Review / Ad), watch recommendation (Deep Watch / 2x Skim / Skip), and a sharp 1-line critique**.
+AI Content Scorer & Ad Detector evaluates videos and posts before you click. Combining titles, thumbnails, captions/post text, and engagement signals, it gives you a fast 0–10 quality score, category tag (Info / Ent / Review / Ad), watch recommendation (Deep Watch / 2x Skim / Skip), and a sharp 1-line critique.
 
-**Key Features**
-- **Pre-Click Feed Screening**: Score badges right on feed cards, with optional subtle dimming for low-score/skip items (hover to restore).
-- **Stealth Ad & AI-Slop Detection**: Separates genuine content from disguised brand plugs, clickbait, and templated AI slop—while fairly rating genuinely creative sponsored content.
-- **4 Platforms in One**: Works across YouTube (including Shorts), Bilibili, RedNote, and Douyin.
-- **Flexible Dual Engines (BYOK)**: Built for fast Google Gemini Decisions API (free tier available via Google AI Studio), plus DeepSeek, OpenRouter, OpenAI, and local Ollama.
-- **Tiered Ranking Drawer**: Sort scored cards on the current page into Top Picks, Watchable, Sponsored, and Skip—with one-click "No Ads" filtering and card locator.
+KEY FEATURES
+• Pre-Click Feed Screening: Displays score badges directly on feed cards, with an optional toggle to subtly dim low-score or sponsored items without breaking the page layout.
+• Undisclosed Ad & AI-Slop Detection: Spots sponsored segments, stealth brand plugs, clickbait, and templated AI slop—while fairly rating genuinely creative sponsored content.
+• 4 Platforms in One: Supports YouTube (including Shorts), Bilibili, RedNote (Xiaohongshu), and Douyin.
+• Free Trial Out of the Box + BYOK: Includes 30 free scores per day with zero setup. You can also switch anytime to your own free Google Gemini API key, or OpenAI-compatible APIs like DeepSeek, OpenRouter, Qwen, GLM, OpenAI, and local Ollama.
+• Tiered Ranking Drawer: Organizes scored cards on the current page into Top Picks, Watchable, Sponsored, and Skip—with one-click "No Ads" filtering and card locator.
 
-**Transparent & Privacy-First**
-- **Zero browsing history collection**: We never track your watch history, cookies, or identity.
-- **Strict on-demand requests**: Only public metadata (title, captions, thumbnail) of the specific item you choose to score is sent directly to the AI model you configure.
-- **Local-only keys**: Your API key and score cache stay strictly in your browser (`chrome.storage.local`).
+PRIVACY & TRANSPARENCY
+• Zero browsing history collection: Never tracks your watch history, account cookies, or personal identity.
+• Strictly on-demand: Only reads public metadata (title, thumbnail, captions/post text) of items you actively score or scan on screen.
+• Clear mode separation: Hosted Free Trial relays public content through our scoring proxy with shared caching; in BYOK mode, your API key stays strictly in local browser storage and requests go directly to your chosen provider.
 
 ---
 
