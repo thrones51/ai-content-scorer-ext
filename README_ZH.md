@@ -1,8 +1,8 @@
-# AI Content Scorer — Manifest V3 Browser Extension (Chrome + Edge)
+# 先评后看（AI Content Scorer）— Manifest V3 浏览器扩展（Chrome + Edge）
 
 [English](./README.md) | **简体中文**
 
-单代码库同时支持 **Google Chrome** 与 **Microsoft Edge** 的 Manifest V3 浏览器扩展（当前版本：`v1.9.33`），为 **YouTube、B站（Bilibili）、小红书（RedNote）、抖音（Douyin）** 网页端提供点击前多模态 AI 评分与软广/暗广识别。
+单代码库同时支持 **Google Chrome** 与 **Microsoft Edge** 的 Manifest V3 浏览器扩展（当前版本：`v1.9.35`），为 **YouTube、B站（Bilibili）、小红书（RedNote）、抖音（Douyin）** 网页端提供点击前多模态 AI 评分与软广/暗广识别。
 
 ## 核心特性
 - **4 平台全支持**：YouTube（含 Shorts 悬停/暂停显隐徽章）、B站、小红书（RedNote）、抖音（含 `MAIN` world 网络拦截与 SSR/React Fiber 元数据回传）。
@@ -16,13 +16,13 @@
 ## 本地加载测试（Chrome / Edge）
 1. **Chrome**：地址栏打开 `chrome://extensions`，打开右上角 **开发者模式**，点击 **加载已解压的扩展程序**，选择本项目的 `extension/` 目录。
 2. **Edge**：地址栏打开 `edge://extensions`，打开左侧 **开发人员模式**，点击 **加载解压缩的扩展**，选择本项目的 `extension/` 目录。
-3. 点击浏览器工具栏中的 **AI Scorer** 图标，即可使用免费试用或填入自己的 API Key。
+3. 点击浏览器工具栏中的 **先评后看** 图标，即可使用免费试用或填入自己的 API Key。
 
 > **网络提示**：部分地区直连云端免费试用或 Google Gemini 如遇超时/「重试」，请检查网络或代理设置，或在弹窗中切换为 DeepSeek、阿里云百炼（Qwen）、智谱等国内可直连的 API Key。
 
 ## 目录结构
 - `extension/` — 可直接加载与打包上架的 MV3 扩展本体
-  - `manifest.json` — MV3 扩展清单（`default_locale: "en"`，`v1.9.33`）
+  - `manifest.json` — MV3 扩展清单（`default_locale: "en"`，`v1.9.35`）
   - `background.js` — MV3 Service Worker（承接跨域请求与图片抓取）
   - `douyin-hook.js` — 抖音 `MAIN` world `document_start` 钩子
   - `ext-shim.js` — `chrome.storage.local` 预加载与同步桥接层

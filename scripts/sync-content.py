@@ -72,7 +72,7 @@ HOSTED_HELPER_JS = r"""
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.34',
+      'X-Client-Version': '1.9.35',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;

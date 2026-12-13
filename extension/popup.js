@@ -37,8 +37,8 @@ function getOrCreateInstallId(existing) {
 }
 
 function applyI18n() {
-  const ver = (chrome.runtime?.getManifest?.()?.version) || '1.9.34';
-  $('title').textContent = L('视频评分（AI打分）', 'Video Scorer (AI)');
+  const ver = (chrome.runtime?.getManifest?.()?.version) || '1.9.35';
+  $('title').textContent = L('先评后看', 'Video Scorer (AI)');
   $('subtitle').textContent = L(`v${ver} · 免费试用 · 支持自有 Key`, `v${ver} · Free Trial · Own Key`);
   $('lblEngine').textContent = L('使用方式 / 引擎', 'Mode / Engine');
   $('engineSel').options[0].textContent = L('免费试用（30次/天）', 'Free Trial (30/day)');

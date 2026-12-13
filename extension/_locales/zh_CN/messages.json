@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "AI 视频图文评分与广告识别 | B站/YouTube/小红书/抖音"
+    "message": "先评后看 - AI 点评打分与软广识别 | B站/YouTube/小红书/抖音"
   },
   "extShortName": {
-    "message": "AI 内容评分"
+    "message": "先评后看"
   },
   "extDesc": {
-    "message": "用 Gemini Decisions API 或 DeepSeek / OpenAI 兼容接口，为 B站、YouTube、小红书与抖音智能评分，识别商业软广与标题党。"
+    "message": "先看评分再点开！AI 自动为 B站、YouTube、小红书与抖音打分、写锐评并识别软广与标题党，免配置免费试用。"
   }
 }
