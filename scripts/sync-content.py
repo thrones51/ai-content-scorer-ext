@@ -280,7 +280,7 @@ def write_content_js(src: str):
         "    const hostedRow3 = makeEl('div', 'bds-grid-2');\n"
         "    const hostedTipCell = makeEl('div', 'bds-cell');\n"
         "    const hostedTipLbl = makeEl('div', 'bds-label-row');\n"
-        "    hostedTipLbl.append(makeEl('div', 'bds-field-label', L('次数用完或重试？', 'Quota Full / Retry?')));\n"
+        "    hostedTipLbl.append(makeEl('div', 'bds-field-label', L('次数用完或提示重试？', 'Quota Full / Retry?')));\n"
         "    const hostedGemBtn = makeEl('button', 'bds-save-mini', L('申请免费 Gemini Key ↗', 'Get Free Gemini Key ↗'));\n"
         "    hostedGemBtn.type = 'button';\n"
         "    hostedGemBtn.style.width = '100%';\n"

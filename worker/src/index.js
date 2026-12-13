@@ -4,9 +4,9 @@
  * AI Content Scorer — Hardened Cloudflare Workers Proxy
  * Security & Cost Controls:
  * 1. Dual Rate Limit:
- *    - Per-user daily limit: install_id + CF-Connecting-IP (Free 30/day, Pro 200/day)
+ *    - Free daily limit: install_id bucket (30/day) + CF-Connecting-IP bucket (60/day) to block reinstall farming while tolerating shared Wi-Fi/proxy
+ *    - Pro daily limit: license_key bucket (200/day), unaffected by IP or reinstall, bypassing free monthly pool
  *    - Global monthly free-tier soft cap: 30,000 req/month (~$6) to preserve ~$4/mo personal buffer inside $10 cap
- *    - Pro subscribers bypass the free monthly pool cap so paying users are never blocked by free traffic
  * 2. Hardcoded Server-Side Scoring Prompt & Schema:
  *    - Accepts ONLY structured metadata fields (title, desc, tags, subtitleText, stat, up to 2 images)
  *    - Ignores any arbitrary client prompt/input/questions so endpoint cannot be abused as a free chatbot
@@ -257,21 +257,45 @@ async function incrementMonthlyFreePool(env, mk) {
   }
 }
 
-async function readUserQuota(env, installId, ip, isPro) {
+async function readUserQuota(env, installId, ip, isPro, licenseKey) {
   const limit = Number(isPro ? (env.PRO_DAILY_LIMIT || 200) : (env.FREE_DAILY_LIMIT || 30));
+  const ipLimit = Number(env.FREE_IP_DAILY_LIMIT || 60);
   const day = todayKeyUTC();
-  const key = `${day}:${installId || 'anon'}:${ip || '0.0.0.0'}`;
-  if (!env.DB) return { used: 0, limit, remaining: limit, key };
+
+  if (isPro) {
+    const proKey = `${day}:pro:${licenseKey || installId || 'anon'}`;
+    if (!env.DB) return { used: 0, limit, remaining: limit, instUsed: 0, ipUsed: 0, ipLimit: 0, instKey: proKey, ipKey: null };
+    try {
+      const row = await env.DB.prepare('SELECT cnt FROM daily_quota WHERE quota_key = ?').bind(proKey).first();
+      const used = row ? Number(row.cnt) : 0;
+      return { used, limit, remaining: Math.max(0, limit - used), instUsed: used, ipUsed: 0, ipLimit: 0, instKey: proKey, ipKey: null };
+    } catch {
+      return { used: 0, limit, remaining: limit, instUsed: 0, ipUsed: 0, ipLimit: 0, instKey: proKey, ipKey: null };
+    }
+  }
+
+  const instKey = `${day}:inst:${installId || 'anon'}`;
+  const ipKey = ip ? `${day}:ip:${ip}` : null;
+  if (!env.DB) return { used: 0, limit, remaining: limit, instUsed: 0, ipUsed: 0, ipLimit, instKey, ipKey };
   try {
-    const row = await env.DB.prepare('SELECT cnt FROM daily_quota WHERE quota_key = ?').bind(key).first();
-    const used = row ? Number(row.cnt) : 0;
-    return { used, limit, remaining: Math.max(0, limit - used), key };
+    const instRow = await env.DB.prepare('SELECT cnt FROM daily_quota WHERE quota_key = ?').bind(instKey).first();
+    const instUsed = instRow ? Number(instRow.cnt) : 0;
+    let ipUsed = 0;
+    if (ipKey) {
+      const ipRow = await env.DB.prepare('SELECT cnt FROM daily_quota WHERE quota_key = ?').bind(ipKey).first();
+      ipUsed = ipRow ? Number(ipRow.cnt) : 0;
+    }
+    const instRemaining = Math.max(0, limit - instUsed);
+    const ipRemaining = ipKey ? Math.max(0, ipLimit - ipUsed) : limit;
+    const remaining = Math.min(instRemaining, ipRemaining);
+    const used = Math.max(0, limit - remaining);
+    return { used, limit, remaining, instUsed, ipUsed, ipLimit, instKey, ipKey };
   } catch {
-    return { used: 0, limit, remaining: limit, key };
+    return { used: 0, limit, remaining: limit, instUsed: 0, ipUsed: 0, ipLimit, instKey, ipKey };
   }
 }
 
-async function checkAndIncrementQuotas(env, installId, ip, isPro) {
+async function checkAndIncrementQuotas(env, installId, ip, isPro, licenseKey) {
   // 1. Free-tier global monthly soft cap (30,000 req/mo ~$6) — Pro bypasses this cap
   let freePool = null;
   if (!isPro) {
@@ -286,23 +310,35 @@ async function checkAndIncrementQuotas(env, installId, ip, isPro) {
     }
   }
 
-  // 2. Per-user daily quota (install_id + IP)
-  const uq = await readUserQuota(env, installId, ip, isPro);
-  if (uq.used >= uq.limit) {
+  // 2. Dual-bucket daily quota (Free: install_id 30/day + IP 60/day; Pro: license_key 200/day)
+  const uq = await readUserQuota(env, installId, ip, isPro, licenseKey);
+  if (!isPro && uq.ipKey && uq.ipUsed >= uq.ipLimit) {
+    return {
+      allowed: false,
+      code: 'QUOTA_EXCEEDED',
+      error: 'Daily free trial IP quota reached',
+      quota: { used: uq.limit, limit: uq.limit, remaining: 0 }
+    };
+  }
+  if (uq.instUsed >= uq.limit) {
     return {
       allowed: false,
       code: 'QUOTA_EXCEEDED',
       error: isPro ? 'Daily Pro quota reached' : 'Daily free trial quota reached',
-      quota: { used: uq.used, limit: uq.limit, remaining: 0 }
+      quota: { used: uq.limit, limit: uq.limit, remaining: 0 }
     };
   }
 
   if (env.DB) {
+    const now = Date.now();
+    const upsertSql =
+      'INSERT INTO daily_quota (quota_key, cnt, updated_at) VALUES (?, 1, ?) ' +
+      'ON CONFLICT(quota_key) DO UPDATE SET cnt = cnt + 1, updated_at = excluded.updated_at';
     try {
-      await env.DB.prepare(
-        'INSERT INTO daily_quota (quota_key, cnt, updated_at) VALUES (?, 1, ?) ' +
-        'ON CONFLICT(quota_key) DO UPDATE SET cnt = cnt + 1, updated_at = excluded.updated_at'
-      ).bind(uq.key, Date.now()).run();
+      await env.DB.prepare(upsertSql).bind(uq.instKey, now).run();
+      if (!isPro && uq.ipKey) {
+        await env.DB.prepare(upsertSql).bind(uq.ipKey, now).run();
+      }
     } catch {
       // ignore
     }
@@ -311,10 +347,13 @@ async function checkAndIncrementQuotas(env, installId, ip, isPro) {
     }
   }
 
-  const nextUsed = uq.used + 1;
+  const nextInstRem = Math.max(0, uq.limit - (uq.instUsed + 1));
+  const nextIpRem = (!isPro && uq.ipKey) ? Math.max(0, uq.ipLimit - (uq.ipUsed + 1)) : uq.limit;
+  const nextRem = Math.min(nextInstRem, nextIpRem);
+  const nextUsed = Math.max(0, uq.limit - nextRem);
   return {
     allowed: true,
-    quota: { used: nextUsed, limit: uq.limit, remaining: Math.max(0, uq.limit - nextUsed) }
+    quota: { used: nextUsed, limit: uq.limit, remaining: nextRem }
   };
 }
 
@@ -515,7 +554,7 @@ export default {
 
     if (request.method === 'GET' && url.pathname === '/v1/quota') {
       const isPro = await verifyProLicense(env, licenseKey);
-      const q = await readUserQuota(env, installId, ip, isPro);
+      const q = await readUserQuota(env, installId, ip, isPro, licenseKey);
       const pool = isPro ? null : await readMonthlyFreePool(env);
       return jsonResp(
         {
@@ -564,7 +603,7 @@ export default {
     if (cacheKeyId && !body.force) {
       const cached = await getSharedCache(env, cacheKeyId);
       if (cached) {
-        const q = await readUserQuota(env, installId, ip, isPro);
+        const q = await readUserQuota(env, installId, ip, isPro, licenseKey);
         return jsonResp(
           {
             ...cached,
@@ -578,8 +617,8 @@ export default {
       }
     }
 
-    // 2. Enforce dual rate limit (Global monthly free pool + per-user daily quota)
-    const gate = await checkAndIncrementQuotas(env, installId, ip, isPro);
+    // 2. Enforce dual rate limit (Global monthly free pool + per-user/IP daily quota)
+    const gate = await checkAndIncrementQuotas(env, installId, ip, isPro, licenseKey);
     if (!gate.allowed) {
       return jsonResp(
         {

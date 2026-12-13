@@ -3120,6 +3120,7 @@ window.__aiScorerReadyPromise.then(function () {
         },
         data: JSON.stringify({
           model: cfg.model,
+          ...(/deepseek\.com/i.test(endpoint) ? { thinking: { type: 'disabled' } } : {}),
           temperature: 0,
           messages: [
             { role: 'system', content: sysPrompt },
@@ -4905,7 +4906,7 @@ window.__aiScorerReadyPromise.then(function () {
     const hostedRow3 = makeEl('div', 'bds-grid-2');
     const hostedTipCell = makeEl('div', 'bds-cell');
     const hostedTipLbl = makeEl('div', 'bds-label-row');
-    hostedTipLbl.append(makeEl('div', 'bds-field-label', L('次数用完或重试？', 'Quota Full / Retry?')));
+    hostedTipLbl.append(makeEl('div', 'bds-field-label', L('次数用完或提示重试？', 'Quota Full / Retry?')));
     const hostedGemBtn = makeEl('button', 'bds-save-mini', L('申请免费 Gemini Key ↗', 'Get Free Gemini Key ↗'));
     hostedGemBtn.type = 'button';
     hostedGemBtn.style.width = '100%';
@@ -5432,8 +5433,8 @@ window.__aiScorerReadyPromise.then(function () {
       'div',
       'bds-hint',
       L(
-        '提示：免费试用与自动扫描下，YouTube 只读字幕；按住 Shift 点评分可重测。',
-        'Tip: Free Trial & auto-scan use YouTube captions only; Shift+Click a score to re-score.'
+        '提示：自动扫描下 YouTube 只读字幕；按住 Shift 点评分可强制重测。',
+        'Tip: Auto-scan uses YouTube captions only; Shift+Click a score to re-score.'
       )
     );
 
