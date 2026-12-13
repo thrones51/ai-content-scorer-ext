@@ -7,7 +7,7 @@ A single-codebase Manifest V3 browser extension for **Google Chrome** and **Micr
 ## Key Features
 - **4 Platforms Supported**: YouTube (including hover/pause-revealed Shorts badges), Bilibili, RedNote (Xiaohongshu), and Douyin (with a `MAIN`-world network hook and SSR/React Fiber metadata relay).
 - **Three Engine Modes**:
-  1. **Hosted Free Trial (30/day)**: Works out of the box with no API key required, backed by Cloudflare Workers + D1 shared caching (cache hits don't consume daily quota) with `gemini-decision-1` primary and automatic `deepseek-flash` failover on timeout.
+  1. **Hosted Free Trial (30/day)**: Works out of the box with no API key required, backed by Cloudflare Workers + D1 shared caching (cache hits don't consume daily quota) with `gemini-decision-1` primary scoring, `deepseek-flash` 1-line critiques, and automatic `deepseek-flash` failover on timeout.
   2. **Own Gemini API Key (Forever Free)**: Connect directly using a free Google AI Studio key, with native short-video visual analysis and `gemini-3.5-flash-lite` critiques.
   3. **OpenAI-Compatible APIs**: Supports DeepSeek, OpenRouter, Qwen, GLM, OpenAI, Kimi, local Ollama, and more. Keys are stored locally in `chrome.storage.local` only.
 - **Non-Intrusive Browsing**: Background-tab auto-scanning, customizable low-score card display (default: Keep Normal; optional dim), tiered score leaderboard, and instant English/Chinese UI switching.
