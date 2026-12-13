@@ -391,6 +391,7 @@ async function callDeepSeekFallback(env, item, installId) {
     },
     body: JSON.stringify({
       model: env.DEEPSEEK_MODEL || 'deepseek-flash',
+      thinking: { type: 'disabled' },
       temperature: 0,
       user_id: `ext_${safeUid}`,
       messages: [
@@ -430,6 +431,70 @@ async function callDeepSeekFallback(env, item, installId) {
     engineLabel: env.DEEPSEEK_MODEL || 'deepseek-flash',
     provider: 'deepseek_fallback'
   };
+}
+
+async function callDeepSeekCritique(env, item, answers, installId) {
+  if (!env.DEEPSEEK_API_KEY) return '';
+  const isEn = item.lang === 'en';
+  const sysPrompt = isEn
+    ? 'You are a sharp, objective content critic. Based strictly on the provided material and scored metrics, output ONE concise English critique sentence (8-18 words): pinpoint the core value, highlight, flaw, or specific sponsored/ad/clickbait/AI-slop trait. Output ONLY the sentence itself with no prefix, quotes, or line breaks.'
+    : '你是犀利客观的内容锐评助手。请严格结合提供的素材与已判定的分数/赛道结果，输出一句 12~28 个汉字的中文锐评：直接点出核心看点、干货价值、槽点或具体商业带货/暗广/AI洗稿特征。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。';
+
+  const a = answers || {};
+  const platName = item.platform === 'xhs'
+    ? '小红书'
+    : (item.platform === 'dy' ? '抖音' : (item.platform === 'yt' ? 'YouTube' : 'B站'));
+  const lines = [
+    `平台: ${platName} | 标题: ${item.title || '无'} | 作者: ${item.owner || '未知'}`
+  ];
+  if (item.tags.length) lines.push(`标签: ${item.tags.map((t) => `#${t}`).join(' ')}`);
+  if (item.desc) lines.push(`简介: ${item.desc.slice(0, 220)}`);
+  if (item.extraSignals.length) lines.push(`页面信号: ${item.extraSignals.join(' | ')}`);
+  lines.push(
+    `已判结果: 赛道=${a?.content_category?.choice || 'knowledge'} | 建议=${a?.watch_mode?.choice || '2x_skim'} | ` +
+    `干货=${Number(a?.info_density?.score ?? 0).toFixed(1)}/4 趣味=${Number(a?.entertainment_value?.score ?? 0).toFixed(1)}/4 制作=${Number(a?.production_quality?.score ?? 0).toFixed(1)}/4 | ` +
+    `软广=${Math.round(Number(a?.is_clickbait_or_ad?.noul ?? 0) * 100)}% AI洗稿=${Math.round(Number(a?.is_ai_slop?.noul ?? 0) * 100)}%`
+  );
+  if (item.subtitleText) {
+    lines.push(`正文/字幕摘录:\n${item.subtitleText.slice(0, 1200)}`);
+  }
+  if (item.comments.length) {
+    lines.push(`热评摘录:\n${item.comments.slice(0, 4).join('\n')}`);
+  }
+
+  const safeUid = String(installId || 'anon').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64) || 'anon';
+  try {
+    const res = await fetch(DEEPSEEK_CHAT_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL || 'deepseek-flash',
+        thinking: { type: 'disabled' },
+        temperature: 0.2,
+        max_tokens: 120,
+        user_id: `ext_${safeUid}`,
+        messages: [
+          { role: 'system', content: sysPrompt },
+          { role: 'user', content: lines.join('\n') }
+        ]
+      }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return '';
+    const data = await res.json();
+    const raw = (data?.choices?.[0]?.message?.content || '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/^[\s"'「『【]*((?:一句)?锐评\s*[:：]\s*|Critique\s*[:：]\s*)?/i, '')
+      .replace(/["'」』】\s]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return raw.slice(0, isEn ? 140 : 60);
+  } catch {
+    return '';
+  }
 }
 
 export default {
@@ -492,7 +557,8 @@ export default {
     }
 
     const isPro = await verifyProLicense(env, licenseKey);
-    const cacheKeyId = body.cacheKey ? String(body.cacheKey).replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 64) : '';
+    const rawCacheKey = body.cacheKey ? String(body.cacheKey).replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 60) : '';
+    const cacheKeyId = rawCacheKey ? `${rawCacheKey}:${item.lang}` : '';
 
     // 1. Shared D1 video-ID cache hit does NOT consume user quota or monthly free pool
     if (cacheKeyId && !body.force) {
@@ -527,10 +593,17 @@ export default {
       );
     }
 
-    // 3. Call Gemini primary, auto-failover to DeepSeek on 429/5xx/error
+    // 3. Call Gemini primary (+ lightweight DeepSeek text critique), auto-failover to DeepSeek on 429/5xx/error
     let result;
     try {
       result = await callGemini(env, item);
+      if (env.DEEPSEEK_API_KEY) {
+        const critique = await callDeepSeekCritique(env, item, result.answers, installId);
+        if (critique) {
+          result.reason = critique;
+          result.reasonModel = env.DEEPSEEK_MODEL || 'deepseek-flash';
+        }
+      }
     } catch (gemErr) {
       if (env.DEEPSEEK_API_KEY) {
         try {
@@ -547,8 +620,8 @@ export default {
       }
     }
 
-    // 4. Write to shared D1 cache (7 days TTL)
-    if (cacheKeyId) {
+    // 4. Write to shared D1 cache (7 days TTL); skip caching empty critique when DeepSeek critique is enabled
+    if (cacheKeyId && (!env.DEEPSEEK_API_KEY || Boolean(result.reason))) {
       ctx.waitUntil(putSharedCache(env, cacheKeyId, result));
     }
 
