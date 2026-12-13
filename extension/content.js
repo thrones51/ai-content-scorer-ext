@@ -571,16 +571,16 @@ window.__aiScorerReadyPromise.then(function () {
       box-shadow: 0 2px 12px rgba(168, 85, 247, 0.45);
     }
     .bds-btn.bds-score-mid:hover {
-      background: rgba(8, 32, 58, 0.96);
-      color: #8ce2ff;
-      border-color: #29d0ff;
-      box-shadow: 0 2px 14px rgba(41, 208, 255, 0.58);
+      background: rgba(14, 30, 54, 0.95);
+      color: #7cc6ff;
+      border-color: #3fa4ff;
+      box-shadow: 0 2px 10px rgba(56, 152, 255, 0.38);
     }
     .bds-btn.bds-score-low:hover {
-      background: rgba(14, 36, 24, 0.96);
-      color: #6ee7a8;
-      border-color: #34d399;
-      box-shadow: 0 2px 12px rgba(34, 197, 94, 0.42);
+      background: rgba(15, 30, 22, 0.95);
+      color: #7cd4a2;
+      border-color: rgba(62, 184, 122, 0.88);
+      box-shadow: 0 2px 9px rgba(34, 197, 94, 0.28);
     }
     .bds-btn.bds-score-skip:hover {
       background: rgba(42, 42, 52, 0.96);
