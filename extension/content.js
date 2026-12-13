@@ -1385,23 +1385,28 @@ window.__aiScorerReadyPromise.then(function () {
       subtitleText: String(bundle.subtitleText || '').slice(0, 3000),
       comments: Array.isArray(bundle.comments) ? bundle.comments.slice(0, 8) : [],
       extraSignals: Array.isArray(bundle.extraSignals) ? bundle.extraSignals.slice(0, 5) : [],
-      images: imgList.slice(0, isXhs ? 2 : 1).filter((img) => img && img.data && String(img.data).length <= 1400000).map((img) => ({ data: img.data, mime: img.mime })),
+      images: imgList.slice(0, isXhs ? 2 : 1).filter((img) => img && img.data && String(img.data).length <= 260000).map((img) => ({ data: img.data, mime: img.mime })),
     };
 
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.32',
+      'X-Client-Version': '1.9.34',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
+
+    const bodyStr = JSON.stringify(payload);
+    const payloadKb = Math.round(bodyStr.length / 1024);
+    const t0 = Date.now();
+    const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
 
     return new Promise((resolve, reject) => {
       GM_xmlhttpRequest({
         method: 'POST',
         url: `${baseUrl}/v1/score`,
         headers,
-        data: JSON.stringify(payload),
+        data: bodyStr,
         timeout: 45000,
         onload: (res) => {
           try {
@@ -1419,7 +1424,7 @@ window.__aiScorerReadyPromise.then(function () {
               )));
             }
             if (res.status < 200 || res.status >= 300) {
-              return reject(new Error(data?.error || `HTTP ${res.status}`));
+              return reject(new Error(data?.error ? `${data.error} (${elapsed()})` : `HTTP ${res.status} (${elapsed()})`));
             }
             resolve({
               answers: data.answers || {},
@@ -1431,13 +1436,16 @@ window.__aiScorerReadyPromise.then(function () {
             reject(new Error(`云端解析失败: ${e.message}`));
           }
         },
-        onerror: () => reject(new Error(L(
-          '无法连接云端免费试用（国内直连推荐点插件图标申请 Gemini Decisions 免费额度或填写自己的 API Key）',
-          'Cloud trial unreachable. Open the extension popup to use your own free Gemini Decisions or DeepSeek API Key.'
-        ))),
+        onerror: (err) => {
+          const detail = err?.message ? ` · ${err.message}` : '';
+          reject(new Error(L(
+            `无法连接云端免费试用 (${elapsed()}, ${payloadKb}KB${detail})（可切换自填 Gemini 免费 Key 或 DeepSeek Key）`,
+            `Cloud trial unreachable (${elapsed()}, ${payloadKb}KB${detail}). Switch to your own Gemini or DeepSeek API Key.`
+          )));
+        },
         ontimeout: () => reject(new Error(L(
-          '云端试用请求超时（可切换自填 Gemini 免费 Key 或 DeepSeek Key）',
-          'Cloud trial timed out. Try switching to your own Gemini or DeepSeek API Key.'
+          `云端试用请求超时 (${elapsed()}, ${payloadKb}KB)（可切换自填 Gemini 免费 Key 或 DeepSeek Key）`,
+          `Cloud trial timed out (${elapsed()}, ${payloadKb}KB). Try switching to your own Gemini or DeepSeek API Key.`
         ))),
       });
     });
@@ -1579,6 +1587,82 @@ window.__aiScorerReadyPromise.then(function () {
   }
 
   // ==================== 4. 通用辅助工具 ====================
+  function readBlobRawBase64(blob) {
+    return new Promise((resolve) => {
+      const mime = /^image\/(jpeg|png|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result || '';
+        const idx = dataUrl.indexOf(',');
+        resolve(idx !== -1 ? { data: dataUrl.slice(idx + 1), mime } : null);
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function compressImageBlob(blob, maxBase64Len = 180000) {
+    if (!blob) return Promise.resolve(null);
+    if (blob.size <= 120000 && /^image\/(jpeg|png|webp)$/i.test(blob.type || '')) {
+      return readBlobRawBase64(blob);
+    }
+    if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof Image === 'undefined') {
+      return readBlobRawBase64(blob);
+    }
+    return new Promise((resolve) => {
+      const objUrl = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const origW = img.naturalWidth || img.width || 0;
+          const origH = img.naturalHeight || img.height || 0;
+          if (!origW || !origH) {
+            URL.revokeObjectURL(objUrl);
+            return readBlobRawBase64(blob).then(resolve);
+          }
+          const steps = [
+            [960, 0.75],
+            [960, 0.60],
+            [800, 0.55],
+            [640, 0.48],
+          ];
+          let best = null;
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            URL.revokeObjectURL(objUrl);
+            return readBlobRawBase64(blob).then(resolve);
+          }
+          for (const [maxSide, quality] of steps) {
+            const scale = Math.min(1, maxSide / Math.max(origW, origH));
+            canvas.width = Math.max(1, Math.round(origW * scale));
+            canvas.height = Math.max(1, Math.round(origH * scale));
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const idx = dataUrl.indexOf(',');
+            if (idx !== -1) {
+              const b64 = dataUrl.slice(idx + 1);
+              best = { data: b64, mime: 'image/jpeg' };
+              if (b64.length <= maxBase64Len) break;
+            }
+          }
+          URL.revokeObjectURL(objUrl);
+          if (best) return resolve(best);
+          readBlobRawBase64(blob).then(resolve);
+        } catch {
+          URL.revokeObjectURL(objUrl);
+          readBlobRawBase64(blob).then(resolve);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        readBlobRawBase64(blob).then(resolve);
+      };
+      img.src = objUrl;
+    });
+  }
+
   function gmFetchImage(url, referer) {
     return new Promise((resolve) => {
       const headers = referer ? { Referer: referer } : {};
@@ -1589,16 +1673,7 @@ window.__aiScorerReadyPromise.then(function () {
         headers,
         onload: (res) => {
           if (res.status !== 200 || !res.response) return resolve(null);
-          const blob = res.response;
-          const mime = /^image\/(jpeg|png|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const dataUrl = reader.result || '';
-            const idx = dataUrl.indexOf(',');
-            resolve(idx !== -1 ? { data: dataUrl.slice(idx + 1), mime } : null);
-          };
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(blob);
+          compressImageBlob(res.response, 180000).then(resolve);
         },
         onerror: () => resolve(null),
       });
@@ -2900,6 +2975,11 @@ window.__aiScorerReadyPromise.then(function () {
       },
     };
 
+    const bodyStr = JSON.stringify(payload);
+    const payloadKb = Math.round(bodyStr.length / 1024);
+    const t0 = Date.now();
+    const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
+
     return new Promise((resolve, reject) => {
       GM_xmlhttpRequest({
         method: 'POST',
@@ -2908,13 +2988,13 @@ window.__aiScorerReadyPromise.then(function () {
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey,
         },
-        data: JSON.stringify(payload),
+        data: bodyStr,
         timeout: useNativeVideo ? 45000 : 25000,
         onload: (res) => {
           try {
             const data = JSON.parse(res.responseText || '{}');
             if (res.status < 200 || res.status >= 300) {
-              return reject(new Error(data?.error?.message || `HTTP ${res.status}`));
+              return reject(new Error(data?.error?.message || `HTTP ${res.status} (${elapsed()})`));
             }
             resolve({
               answers: data.answers || {},
@@ -2925,8 +3005,11 @@ window.__aiScorerReadyPromise.then(function () {
             reject(new Error(`解析失败: ${e.message}`));
           }
         },
-        onerror: () => reject(new Error('Gemini API 网络连接失败')),
-        ontimeout: () => reject(new Error('Gemini API 请求超时')),
+        onerror: (err) => {
+          const detail = err?.message ? ` · ${err.message}` : '';
+          reject(new Error(`Gemini API 网络连接失败 (${elapsed()}, ${payloadKb}KB${detail})`));
+        },
+        ontimeout: () => reject(new Error(`Gemini API 请求超时 (${elapsed()}, ${payloadKb}KB)`)),
       });
     });
   }
@@ -5490,8 +5573,28 @@ window.__aiScorerReadyPromise.then(function () {
     let hoverCloseTimer = null;
     let pointerInsideDock = false;
 
+    const syncDockFromStorage = () => {
+      const curEng = getEngine();
+      if (engSel.value !== curEng) engSel.value = curEng;
+      hostedLicInput.value = getLicenseKey();
+      gemKeyInput.value = getGeminiKey();
+      const oaiCfg = getOaiCfg();
+      urlInput.value = oaiCfg.baseUrl;
+      modInput.value = oaiCfg.model;
+      keyInput.value = oaiCfg.apiKey;
+      if (typeof langSel !== 'undefined' && langSel) langSel.value = GM_getValue(SK.lang, 'auto');
+      syncEngineUI();
+    };
+    window.__aiScorerOnStorageSync = (changes) => {
+      if (!changes) return;
+      const watchKeys = [SK.engine, SK.geminiKey, SK.oaiUrl, SK.oaiModel, SK.oaiKey, SK.licenseKey, SK.hostedUrl, SK.lang];
+      if (watchKeys.some((k) => Object.prototype.hasOwnProperty.call(changes, k))) {
+        syncDockFromStorage();
+      }
+    };
     const openDockMenu = () => {
       clearTimeout(hoverCloseTimer);
+      syncDockFromStorage();
       dock.classList.add('open');
       updatePanelLayout();
     };

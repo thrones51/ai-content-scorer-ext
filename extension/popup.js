@@ -37,7 +37,7 @@ function getOrCreateInstallId(existing) {
 }
 
 function applyI18n() {
-  const ver = (chrome.runtime?.getManifest?.()?.version) || '1.9.32';
+  const ver = (chrome.runtime?.getManifest?.()?.version) || '1.9.34';
   $('title').textContent = L('视频评分（AI打分）', 'Video Scorer (AI)');
   $('subtitle').textContent = L(`v${ver} · 免费试用 · 支持自有 Key`, `v${ver} · Free Trial · Own Key`);
   $('lblEngine').textContent = L('使用方式 / 引擎', 'Mode / Engine');
@@ -223,5 +223,15 @@ $('openDockBtn').addEventListener('click', async () => {
     showStatus(L('无法连接到当前标签页', 'Could not reach active tab'), true);
   }
 });
+
+if (chrome.storage && chrome.storage.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const watchKeys = [SK.engine, SK.geminiKey, SK.oaiUrl, SK.oaiModel, SK.oaiKey, SK.licenseKey, SK.hostedUrl, SK.lang];
+    if (watchKeys.some((k) => Object.prototype.hasOwnProperty.call(changes, k))) {
+      init();
+    }
+  });
+}
 
 init();

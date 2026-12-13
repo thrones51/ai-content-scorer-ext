@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXT_DIR = ROOT / "extension"
-USERSCRIPT = ROOT.parent / "bilibili-gemini-decision-scorer.user.js"  # 源油猴脚本，与本项目同级
+USERSCRIPT = Path("../bilibili-gemini-decision-scorer.user.js")
 
 HOSTED_HELPER_JS = r"""
   const DEFAULT_HOSTED_PROXY_URL = 'https://ai-content-scorer-proxy.your-subdomain.workers.dev';
@@ -66,23 +66,28 @@ HOSTED_HELPER_JS = r"""
       subtitleText: String(bundle.subtitleText || '').slice(0, 3000),
       comments: Array.isArray(bundle.comments) ? bundle.comments.slice(0, 8) : [],
       extraSignals: Array.isArray(bundle.extraSignals) ? bundle.extraSignals.slice(0, 5) : [],
-      images: imgList.slice(0, isXhs ? 2 : 1).filter((img) => img && img.data && String(img.data).length <= 1400000).map((img) => ({ data: img.data, mime: img.mime })),
+      images: imgList.slice(0, isXhs ? 2 : 1).filter((img) => img && img.data && String(img.data).length <= 260000).map((img) => ({ data: img.data, mime: img.mime })),
     };
 
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.32',
+      'X-Client-Version': '1.9.34',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
+
+    const bodyStr = JSON.stringify(payload);
+    const payloadKb = Math.round(bodyStr.length / 1024);
+    const t0 = Date.now();
+    const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
 
     return new Promise((resolve, reject) => {
       GM_xmlhttpRequest({
         method: 'POST',
         url: `${baseUrl}/v1/score`,
         headers,
-        data: JSON.stringify(payload),
+        data: bodyStr,
         timeout: 45000,
         onload: (res) => {
           try {
@@ -100,7 +105,7 @@ HOSTED_HELPER_JS = r"""
               )));
             }
             if (res.status < 200 || res.status >= 300) {
-              return reject(new Error(data?.error || `HTTP ${res.status}`));
+              return reject(new Error(data?.error ? `${data.error} (${elapsed()})` : `HTTP ${res.status} (${elapsed()})`));
             }
             resolve({
               answers: data.answers || {},
@@ -112,13 +117,16 @@ HOSTED_HELPER_JS = r"""
             reject(new Error(`云端解析失败: ${e.message}`));
           }
         },
-        onerror: () => reject(new Error(L(
-          '无法连接云端免费试用（国内直连推荐点插件图标申请 Gemini Decisions 免费额度或填写自己的 API Key）',
-          'Cloud trial unreachable. Open the extension popup to use your own free Gemini Decisions or DeepSeek API Key.'
-        ))),
+        onerror: (err) => {
+          const detail = err?.message ? ` · ${err.message}` : '';
+          reject(new Error(L(
+            `无法连接云端免费试用 (${elapsed()}, ${payloadKb}KB${detail})（可切换自填 Gemini 免费 Key 或 DeepSeek Key）`,
+            `Cloud trial unreachable (${elapsed()}, ${payloadKb}KB${detail}). Switch to your own Gemini or DeepSeek API Key.`
+          )));
+        },
         ontimeout: () => reject(new Error(L(
-          '云端试用请求超时（可切换自填 Gemini 免费 Key 或 DeepSeek Key）',
-          'Cloud trial timed out. Try switching to your own Gemini or DeepSeek API Key.'
+          `云端试用请求超时 (${elapsed()}, ${payloadKb}KB)（可切换自填 Gemini 免费 Key 或 DeepSeek Key）`,
+          `Cloud trial timed out (${elapsed()}, ${payloadKb}KB). Try switching to your own Gemini or DeepSeek API Key.`
         ))),
       });
     });
@@ -513,8 +521,28 @@ def write_content_js(src: str):
         "    };"
     )
     new_open = (
+        "    const syncDockFromStorage = () => {\n"
+        "      const curEng = getEngine();\n"
+        "      if (engSel.value !== curEng) engSel.value = curEng;\n"
+        "      hostedLicInput.value = getLicenseKey();\n"
+        "      gemKeyInput.value = getGeminiKey();\n"
+        "      const oaiCfg = getOaiCfg();\n"
+        "      urlInput.value = oaiCfg.baseUrl;\n"
+        "      modInput.value = oaiCfg.model;\n"
+        "      keyInput.value = oaiCfg.apiKey;\n"
+        "      if (typeof langSel !== 'undefined' && langSel) langSel.value = GM_getValue(SK.lang, 'auto');\n"
+        "      syncEngineUI();\n"
+        "    };\n"
+        "    window.__aiScorerOnStorageSync = (changes) => {\n"
+        "      if (!changes) return;\n"
+        "      const watchKeys = [SK.engine, SK.geminiKey, SK.oaiUrl, SK.oaiModel, SK.oaiKey, SK.licenseKey, SK.hostedUrl, SK.lang];\n"
+        "      if (watchKeys.some((k) => Object.prototype.hasOwnProperty.call(changes, k))) {\n"
+        "        syncDockFromStorage();\n"
+        "      }\n"
+        "    };\n"
         "    const openDockMenu = () => {\n"
         "      clearTimeout(hoverCloseTimer);\n"
+        "      syncDockFromStorage();\n"
         "      dock.classList.add('open');\n"
         "      updatePanelLayout();\n"
         "    };\n"

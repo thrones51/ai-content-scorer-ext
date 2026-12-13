@@ -295,7 +295,7 @@ async function readUserQuota(env, installId, ip, isPro, licenseKey) {
   }
 }
 
-async function checkAndIncrementQuotas(env, installId, ip, isPro, licenseKey) {
+async function checkQuotas(env, installId, ip, isPro, licenseKey) {
   // 1. Free-tier global monthly soft cap (30,000 req/mo ~$6) — Pro bypasses this cap
   let freePool = null;
   if (!isPro) {
@@ -329,6 +329,10 @@ async function checkAndIncrementQuotas(env, installId, ip, isPro, licenseKey) {
     };
   }
 
+  return { allowed: true, uq, freePool };
+}
+
+async function commitQuotas(env, isPro, uq, freePool) {
   if (env.DB) {
     const now = Date.now();
     const upsertSql =
@@ -351,10 +355,7 @@ async function checkAndIncrementQuotas(env, installId, ip, isPro, licenseKey) {
   const nextIpRem = (!isPro && uq.ipKey) ? Math.max(0, uq.ipLimit - (uq.ipUsed + 1)) : uq.limit;
   const nextRem = Math.min(nextInstRem, nextIpRem);
   const nextUsed = Math.max(0, uq.limit - nextRem);
-  return {
-    allowed: true,
-    quota: { used: nextUsed, limit: uq.limit, remaining: nextRem }
-  };
+  return { used: nextUsed, limit: uq.limit, remaining: nextRem };
 }
 
 async function verifyProLicense(env, licenseKey) {
@@ -617,8 +618,8 @@ export default {
       }
     }
 
-    // 2. Enforce dual rate limit (Global monthly free pool + per-user/IP daily quota)
-    const gate = await checkAndIncrementQuotas(env, installId, ip, isPro, licenseKey);
+    // 2. Check dual rate limit (Global monthly free pool + per-user/IP daily quota) before calling upstream
+    const gate = await checkQuotas(env, installId, ip, isPro, licenseKey);
     if (!gate.allowed) {
       return jsonResp(
         {
@@ -659,7 +660,8 @@ export default {
       }
     }
 
-    // 4. Write to shared D1 cache (7 days TTL); skip caching empty critique when DeepSeek critique is enabled
+    // 4. Deduct quota only after scoring succeeds, and write to shared D1 cache (7 days TTL)
+    const quota = await commitQuotas(env, isPro, gate.uq, gate.freePool);
     if (cacheKeyId && (!env.DEEPSEEK_API_KEY || Boolean(result.reason))) {
       ctx.waitUntil(putSharedCache(env, cacheKeyId, result));
     }
@@ -669,7 +671,7 @@ export default {
         ...result,
         cached: false,
         tier: isPro ? 'pro' : 'free',
-        quota: gate.quota
+        quota
       },
       200,
       origin
