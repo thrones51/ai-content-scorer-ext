@@ -526,21 +526,75 @@ window.__aiScorerReadyPromise.then(function () {
       background: rgba(220, 38, 38, 0.92);
       border-color: #fca5a5;
     }
+    /* 装备稀有度 5 档（暗黑底 + 柔和低饱和边框与文字，克制不抢眼）：灰 < 绿 < 蓝 < 紫 < 金 */
+    .bds-btn.bds-score-legend {
+      background: rgba(20, 18, 14, 0.86);
+      color: #e2be70;
+      border: 1px solid rgba(217, 167, 74, 0.58);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
     .bds-btn.bds-score-high {
-      background: rgba(16, 185, 129, 0.92);
-      border-color: #6ee7b7;
+      background: rgba(18, 16, 23, 0.86);
+      color: #c7a9e6;
+      border: 1px solid rgba(168, 118, 224, 0.54);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .bds-btn.bds-score-mid {
-      background: rgba(37, 99, 235, 0.92);
-      border-color: #93c5fd;
+      background: rgba(12, 24, 42, 0.88);
+      color: #5eb5ff;
+      border: 1px solid rgba(56, 152, 255, 0.68);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
     }
     .bds-btn.bds-score-low {
-      background: rgba(217, 119, 6, 0.92);
-      border-color: #fcd34d;
+      background: rgba(15, 21, 18, 0.84);
+      color: #84c29a;
+      border: 1px solid rgba(82, 172, 118, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.40);
     }
     .bds-btn.bds-score-skip {
-      background: rgba(220, 38, 38, 0.92);
-      border-color: #fca5a5;
+      background: rgba(28, 28, 34, 0.88);
+      color: #c8c8d2;
+      border: 1px solid rgba(180, 180, 192, 0.56);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+    }
+    /* 鼠标悬停时按对应稀有度明显提亮且保持饱和度（不发白） */
+    .bds-btn.bds-score-legend:hover {
+      background: rgba(36, 26, 10, 0.96);
+      color: #fcd34d;
+      border-color: #fbbf24;
+      box-shadow: 0 2px 12px rgba(245, 180, 60, 0.48);
+    }
+    .bds-btn.bds-score-high:hover {
+      background: rgba(32, 18, 48, 0.96);
+      color: #d8b4fe;
+      border-color: #c084fc;
+      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.45);
+    }
+    .bds-btn.bds-score-mid:hover {
+      background: rgba(8, 32, 58, 0.96);
+      color: #8ce2ff;
+      border-color: #29d0ff;
+      box-shadow: 0 2px 14px rgba(41, 208, 255, 0.58);
+    }
+    .bds-btn.bds-score-low:hover {
+      background: rgba(14, 36, 24, 0.96);
+      color: #6ee7a8;
+      border-color: #34d399;
+      box-shadow: 0 2px 12px rgba(34, 197, 94, 0.42);
+    }
+    .bds-btn.bds-score-skip:hover {
+      background: rgba(42, 42, 52, 0.96);
+      color: #f4f4f5;
+      border-color: #d4d4d8;
+      box-shadow: 0 2px 10px rgba(212, 212, 216, 0.28);
+    }
+    /* 播放页标题旁徽章进一步降噪，不打扰观影，悬停恢复清晰 */
+    .bds-inline-wrap .bds-btn {
+      opacity: 0.72;
+      box-shadow: none;
+    }
+    .bds-inline-wrap .bds-btn:hover {
+      opacity: 1;
     }
 
     /* 右下角悬浮控制台 */
@@ -1126,10 +1180,11 @@ window.__aiScorerReadyPromise.then(function () {
       color: #fff;
       white-space: nowrap;
     }
-    .bds-rank-pill.bds-score-high { background: rgba(16, 185, 129, 0.92); }
-    .bds-rank-pill.bds-score-mid { background: rgba(37, 99, 235, 0.92); }
-    .bds-rank-pill.bds-score-low { background: rgba(217, 119, 6, 0.92); }
-    .bds-rank-pill.bds-score-skip { background: rgba(220, 38, 38, 0.92); }
+    .bds-rank-pill.bds-score-legend { background: rgba(217, 167, 74, 0.12); color: #e2be70; border: 1px solid rgba(217, 167, 74, 0.50); }
+    .bds-rank-pill.bds-score-high { background: rgba(168, 118, 224, 0.12); color: #c7a9e6; border: 1px solid rgba(168, 118, 224, 0.48); }
+    .bds-rank-pill.bds-score-mid { background: rgba(56, 152, 255, 0.14); color: #5eb5ff; border: 1px solid rgba(56, 152, 255, 0.58); }
+    .bds-rank-pill.bds-score-low { background: rgba(82, 172, 118, 0.10); color: #84c29a; border: 1px solid rgba(82, 172, 118, 0.40); }
+    .bds-rank-pill.bds-score-skip { background: rgba(168, 168, 180, 0.14); color: #c8c8d2; border: 1px solid rgba(180, 180, 192, 0.52); }
     .bds-rank-open {
       padding: 1px 6px;
       border-radius: 4px;
@@ -2726,8 +2781,9 @@ window.__aiScorerReadyPromise.then(function () {
     if (Array.isArray(aw?.anchors) && aw.anchors.length) {
       extraSignals.push(`挂载锚点(${aw.hasCommerce ? '含商业/挂车线索' : '普通锚点'}): ${aw.anchors.join(' / ')}`);
     }
-    if (aw?.authorSignature) {
-      extraSignals.push(`作者简介: ${aw.authorSignature}`);
+    // 仅当作者主页简介含明确商业导流词时才附加，避免把搬运号个人主页里的无关/卖惨文案带偏单条视频的锐评
+    if (aw?.authorSignature && /(?:微信|V信|VX|vx|威信|商务合作|合作联系|橱窗|同款|团购|下单|进群|私信领|公众号)/i.test(aw.authorSignature)) {
+      extraSignals.push(`作者商业导流简介: ${aw.authorSignature.slice(0, 80)}`);
     }
 
     // 视觉输入策略：图文传多图；视频优先传 big_thumbs 雪碧图，无雪碧图或抓取失败时回退封面图
@@ -3399,11 +3455,12 @@ window.__aiScorerReadyPromise.then(function () {
 
     btn.classList.remove(
       'bds-loading', 'bds-error',
-      'bds-score-high', 'bds-score-mid', 'bds-score-low', 'bds-score-skip'
+      'bds-score-legend', 'bds-score-high', 'bds-score-mid', 'bds-score-low', 'bds-score-skip'
     );
-    if (r.total >= 7.5) btn.classList.add('bds-score-high');
-    else if (r.total >= 5.2) btn.classList.add('bds-score-mid');
-    else if (r.total >= 3.2) btn.classList.add('bds-score-low');
+    if (r.total >= 8.5) btn.classList.add('bds-score-legend');
+    else if (r.total >= 7.5) btn.classList.add('bds-score-high');
+    else if (r.total >= 5.5) btn.classList.add('bds-score-mid');
+    else if (r.total >= 4.0) btn.classList.add('bds-score-low');
     else btn.classList.add('bds-score-skip');
 
     btn.textContent = isEn()
@@ -3658,7 +3715,7 @@ window.__aiScorerReadyPromise.then(function () {
     inFlightKeys.add(cacheKey);
 
     btn.classList.remove(
-      'bds-error', 'bds-score-high', 'bds-score-mid', 'bds-score-low', 'bds-score-skip'
+      'bds-error', 'bds-score-legend', 'bds-score-high', 'bds-score-mid', 'bds-score-low', 'bds-score-skip'
     );
     btn.classList.add('bds-loading');
     btn.textContent = L('分析中...', 'Scoring...');
@@ -3842,6 +3899,7 @@ window.__aiScorerReadyPromise.then(function () {
   const btnSet = new Set();
   const pageCardSnapshots = new Map();
   let biliTitleTimer = null;
+  let biliTitlePendingBvid = '';
 
   function recordCardSnapshot(id, snap) {
     if (!id) return;
@@ -4305,7 +4363,7 @@ window.__aiScorerReadyPromise.then(function () {
       const top = makeEl('div', 'bds-rank-top');
       const modeTxt = getModeText(sk.mode, sk.r.catKey);
       const scoreCls =
-        sk.score >= 7.5 ? 'bds-score-high' : (sk.score >= 5.2 ? 'bds-score-mid' : (sk.score >= 3.2 ? 'bds-score-low' : 'bds-score-skip'));
+        sk.score >= 8.5 ? 'bds-score-legend' : (sk.score >= 7.5 ? 'bds-score-high' : (sk.score >= 5.5 ? 'bds-score-mid' : (sk.score >= 4.0 ? 'bds-score-low' : 'bds-score-skip')));
       const pill = makeEl(
         'span',
         `bds-rank-pill ${scoreCls}`,
@@ -4524,19 +4582,30 @@ window.__aiScorerReadyPromise.then(function () {
 
     // 标题按钮延后 1.2 秒注入。与卡片按钮同帧写入时，B 站 React 会在同一次 diff 里
     // 遇到两处外部节点而抛错，连带把顶栏 #biliMainHeader 卸载成空容器。错开后正常。
-    clearTimeout(biliTitleTimer);
-    biliTitleTimer = setTimeout(() => {
-      const pageBvid = extractBvid(window.location.pathname);
-      if (!pageBvid) return;
-      const h1 = document.querySelector('#viewbox_report h1.video-title, h1.video-title');
-      if (h1 && h1.dataset.bdsInjected !== pageBvid) {
-        h1.parentElement?.querySelector('.bds-inline-wrap')?.remove();
-        h1.dataset.bdsInjected = pageBvid;
-        const { wrap, btn } = makeBtn(pageBvid, true);
-        h1.parentElement?.appendChild(wrap);
-        hydrateBtnFromCache(btn, pageBvid);
+    // 注意：播放期间弹幕与进度条每秒都在改 DOM，切勿对同一个 pageBvid 反复 clearTimeout 导致定时器饿死。
+    const curPageBvid = extractBvid(window.location.pathname);
+    if (curPageBvid) {
+      const curH1 = document.querySelector('#viewbox_report h1.video-title, h1.video-title');
+      const alreadyInjected = curH1 && curH1.dataset.bdsInjected === curPageBvid && curH1.parentElement?.querySelector('.bds-inline-wrap');
+      if (!alreadyInjected && (!biliTitleTimer || biliTitlePendingBvid !== curPageBvid)) {
+        clearTimeout(biliTitleTimer);
+        biliTitlePendingBvid = curPageBvid;
+        biliTitleTimer = setTimeout(() => {
+          biliTitleTimer = null;
+          biliTitlePendingBvid = '';
+          const pageBvid = extractBvid(window.location.pathname);
+          if (!pageBvid) return;
+          const h1 = document.querySelector('#viewbox_report h1.video-title, h1.video-title');
+          if (h1 && (h1.dataset.bdsInjected !== pageBvid || !h1.parentElement?.querySelector('.bds-inline-wrap'))) {
+            h1.parentElement?.querySelector('.bds-inline-wrap')?.remove();
+            h1.dataset.bdsInjected = pageBvid;
+            const { wrap, btn } = makeBtn(pageBvid, true);
+            h1.parentElement?.appendChild(wrap);
+            hydrateBtnFromCache(btn, pageBvid);
+          }
+        }, 1200);
       }
-    }, 1200);
+    }
   }
 
   function injectYouTube() {
@@ -4850,18 +4919,39 @@ window.__aiScorerReadyPromise.then(function () {
     });
 
     // 3. 独立播放页（/video/<id>、/note/<id>）及详情弹窗（?modal_id=<id>）行内评分按钮
+    // 按明确优先级找「当前视口可见」的最后一个匹配节点，避免多选择器混排来回跳动；并阻止事件冒泡免得误触播放/暂停
     const pageDyId = extractDyId(window.location.href);
     if (pageDyId) {
-      const anchor = document.querySelector(
-        '[data-e2e="video-desc"], [data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]'
-      );
-      if (anchor && anchor.dataset.bdsInjected !== pageDyId) {
+      const isVisibleInView = (el) => {
+        if (!el || !el.isConnected) return false;
+        const st = window.getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 30 && r.height > 10 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+      };
+      const selectorGroups = [
+        '[data-e2e="video-desc"]',
+        '[data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]',
+        '[data-e2e="feed-video-nickname"], [data-e2e="video-author-name"]'
+      ];
+      let anchor = null;
+      for (const sel of selectorGroups) {
+        const list = Array.from(document.querySelectorAll(sel)).filter(isVisibleInView);
+        if (list.length) {
+          anchor = list[list.length - 1];
+          break;
+        }
+      }
+      if (anchor && (anchor.dataset.bdsInjected !== pageDyId || !anchor.querySelector(':scope > .bds-inline-wrap'))) {
         if (!dyAwemeMap.has(pageDyId)) {
           extractDyAwemeFromFiber(anchor);
         }
         anchor.querySelectorAll(':scope > .bds-inline-wrap').forEach((el) => el.remove());
         anchor.dataset.bdsInjected = pageDyId;
         const { wrap, btn } = makeBtn(pageDyId, true);
+        ['click', 'mousedown', 'pointerdown'].forEach((ev) => {
+          wrap.addEventListener(ev, (e) => e.stopPropagation());
+        });
         anchor.appendChild(wrap);
         hydrateBtnFromCache(btn, pageDyId);
       }

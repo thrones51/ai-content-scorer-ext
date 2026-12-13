@@ -1,4 +1,4 @@
-# AI Content Scorer — Manifest V3 Browser Extension (Chrome + Edge)
+# ScoreFirst (AI Content Scorer) — Manifest V3 Browser Extension (Chrome + Edge)
 
 **English** | [简体中文](./README_ZH.md)
 
@@ -16,7 +16,7 @@ A single-codebase Manifest V3 browser extension for **Google Chrome** and **Micr
 ## Load Unpacked Locally (Chrome / Edge)
 1. **Chrome**: Open `chrome://extensions`, enable **Developer mode** in the top-right corner, click **Load unpacked**, and select this repository's `extension/` folder.
 2. **Edge**: Open `edge://extensions`, enable **Developer mode** in the left sidebar, click **Load unpacked**, and select this repository's `extension/` folder.
-3. Click the **AI Scorer** icon in your browser toolbar to start with the Hosted Free Trial or enter your own API key.
+3. Click the **ScoreFirst** icon in your browser toolbar to start with the Hosted Free Trial or enter your own API key.
 
 ## Repository Structure
 - `extension/` — Ready-to-load and store-ready Manifest V3 extension

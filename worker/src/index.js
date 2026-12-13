@@ -257,7 +257,10 @@ async function incrementMonthlyFreePool(env, mk) {
   }
 }
 
-async function readUserQuota(env, installId, ip, isPro, licenseKey) {
+async function readUserQuota(env, installId, ip, isPro, licenseKey, isUnlimited = false) {
+  if (isPro && isUnlimited) {
+    return { used: 0, limit: 999999, remaining: 999999, instUsed: 0, ipUsed: 0, ipLimit: 0, instKey: null, ipKey: null, unlimited: true };
+  }
   const limit = Number(isPro ? (env.PRO_DAILY_LIMIT || 200) : (env.FREE_DAILY_LIMIT || 30));
   const ipLimit = Number(env.FREE_IP_DAILY_LIMIT || 60);
   const day = todayKeyUTC();
@@ -295,7 +298,12 @@ async function readUserQuota(env, installId, ip, isPro, licenseKey) {
   }
 }
 
-async function checkQuotas(env, installId, ip, isPro, licenseKey) {
+async function checkQuotas(env, installId, ip, isPro, licenseKey, isUnlimited = false) {
+  if (isPro && isUnlimited) {
+    const uq = await readUserQuota(env, installId, ip, true, licenseKey, true);
+    return { allowed: true, uq, freePool: null };
+  }
+
   // 1. Free-tier global monthly soft cap (30,000 req/mo ~$6) — Pro bypasses this cap
   let freePool = null;
   if (!isPro) {
@@ -311,7 +319,7 @@ async function checkQuotas(env, installId, ip, isPro, licenseKey) {
   }
 
   // 2. Dual-bucket daily quota (Free: install_id 30/day + IP 60/day; Pro: license_key 200/day)
-  const uq = await readUserQuota(env, installId, ip, isPro, licenseKey);
+  const uq = await readUserQuota(env, installId, ip, isPro, licenseKey, false);
   if (!isPro && uq.ipKey && uq.ipUsed >= uq.ipLimit) {
     return {
       allowed: false,
@@ -333,6 +341,9 @@ async function checkQuotas(env, installId, ip, isPro, licenseKey) {
 }
 
 async function commitQuotas(env, isPro, uq, freePool) {
+  if (uq && uq.unlimited) {
+    return { used: 0, limit: 999999, remaining: 999999 };
+  }
   if (env.DB) {
     const now = Date.now();
     const upsertSql =
@@ -359,18 +370,21 @@ async function commitQuotas(env, isPro, uq, freePool) {
 }
 
 async function verifyProLicense(env, licenseKey) {
-  if (!licenseKey || !env.DB) return false;
+  if (!licenseKey || !env.DB) return { isPro: false, isUnlimited: false };
   try {
     const row = await env.DB.prepare(
-      'SELECT status, expires_at FROM licenses WHERE license_key = ?'
+      'SELECT status, plan, expires_at FROM licenses WHERE license_key = ?'
     ).bind(licenseKey).first();
     if (row && row.status === 'active') {
-      if (!row.expires_at || Number(row.expires_at) > Date.now()) return true;
+      if (!row.expires_at || Number(row.expires_at) > Date.now()) {
+        const plan = String(row.plan || 'pro').toLowerCase();
+        return { isPro: true, isUnlimited: plan === 'owner' || plan === 'unlimited' };
+      }
     }
   } catch {
     // ignore
   }
-  return false;
+  return { isPro: false, isUnlimited: false };
 }
 
 async function callGemini(env, item) {
@@ -477,8 +491,8 @@ async function callDeepSeekCritique(env, item, answers, installId) {
   if (!env.DEEPSEEK_API_KEY) return '';
   const isEn = item.lang === 'en';
   const sysPrompt = isEn
-    ? 'You are a sharp, objective content critic. Based strictly on the provided material and scored metrics, output ONE concise English critique sentence (8-18 words): pinpoint the core value, highlight, flaw, or specific sponsored/ad/clickbait/AI-slop trait. Output ONLY the sentence itself with no prefix, quotes, or line breaks.'
-    : '你是犀利客观的内容锐评助手。请严格结合提供的素材与已判定的分数/赛道结果，输出一句 12~28 个汉字的中文锐评：直接点出核心看点、干货价值、槽点或具体商业带货/暗广/AI洗稿特征。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。';
+    ? 'You are a sharp, objective content critic. Based strictly on the video/post content itself and the scored metrics, output ONE concise English critique sentence (8-18 words) that matches the given score and recommendation. Never invent claims not in the title/body, never attack the creator based only on an unrelated profile bio, and if clickbait/ad < 35% and category is not ad, do NOT accuse it of selling/shilling. Output ONLY the sentence with no prefix, quotes, or line breaks.'
+    : '你是犀利客观的内容锐评助手。请严格基于单条视频/笔记本身的内容与已判定的分数/建议，输出一句 12~28 个汉字的中文锐评，且语气必须与已判分数和观看建议一致（例如 6 分以上/必看以肯定看点为主、附带简短提醒）。严禁脱离视频内容脑补或仅凭作者主页简介扣帽子；若软广概率 < 35% 且非 ad 赛道，禁止硬说「带货/卖惨引流」。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。';
 
   const a = answers || {};
   const platName = item.platform === 'xhs'
@@ -554,8 +568,8 @@ export default {
     }
 
     if (request.method === 'GET' && url.pathname === '/v1/quota') {
-      const isPro = await verifyProLicense(env, licenseKey);
-      const q = await readUserQuota(env, installId, ip, isPro, licenseKey);
+      const { isPro, isUnlimited } = await verifyProLicense(env, licenseKey);
+      const q = await readUserQuota(env, installId, ip, isPro, licenseKey, isUnlimited);
       const pool = isPro ? null : await readMonthlyFreePool(env);
       return jsonResp(
         {
@@ -596,7 +610,7 @@ export default {
       return jsonResp({ error: 'Missing required video/post metadata' }, 400, origin);
     }
 
-    const isPro = await verifyProLicense(env, licenseKey);
+    const { isPro, isUnlimited } = await verifyProLicense(env, licenseKey);
     const rawCacheKey = body.cacheKey ? String(body.cacheKey).replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 60) : '';
     const cacheKeyId = rawCacheKey ? `${rawCacheKey}:${item.lang}` : '';
 
@@ -604,7 +618,7 @@ export default {
     if (cacheKeyId && !body.force) {
       const cached = await getSharedCache(env, cacheKeyId);
       if (cached) {
-        const q = await readUserQuota(env, installId, ip, isPro, licenseKey);
+        const q = await readUserQuota(env, installId, ip, isPro, licenseKey, isUnlimited);
         return jsonResp(
           {
             ...cached,
@@ -619,7 +633,7 @@ export default {
     }
 
     // 2. Check dual rate limit (Global monthly free pool + per-user/IP daily quota) before calling upstream
-    const gate = await checkQuotas(env, installId, ip, isPro, licenseKey);
+    const gate = await checkQuotas(env, installId, ip, isPro, licenseKey, isUnlimited);
     if (!gate.allowed) {
       return jsonResp(
         {

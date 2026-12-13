@@ -33,15 +33,15 @@
 ## 2. English Store Listing (Chrome Web Store / Edge Add-ons en)
 
 ### Extension Name
-`AI Content Scorer & Ad Detector | YouTube, Bilibili, RedNote & Douyin`
+`ScoreFirst - AI Scorer & Ad Detector | YouTube, Bilibili, RedNote, Douyin`
 
 ### Short Description (<= 132 chars)
-`Score videos & posts before you click on YouTube, Bilibili, RedNote and Douyin. Spot ads, clickbait and AI slop instantly.`
+`Score before you click on YouTube, Bilibili, RedNote & Douyin. AI ratings, sharp critiques & ad detection—free daily trial.`
 
 ### Full Description
 Tired of wasting time on clickbait thumbnails, disguised sponsorships, and mass-produced AI slop?
 
-AI Content Scorer & Ad Detector evaluates videos and posts before you click. Combining titles, thumbnails, captions/post text, and engagement signals, it gives you a fast 0–10 quality score, category tag (Info / Ent / Review / Ad), watch recommendation (Deep Watch / 2x Skim / Skip), and a sharp 1-line critique.
+ScoreFirst evaluates videos and posts before you click. Combining titles, thumbnails, captions/post text, and engagement signals, it gives you a fast 0–10 quality score, category tag (Info / Ent / Review / Ad), watch recommendation (Deep Watch / 2x Skim / Skip), and a sharp 1-line critique.
 
 KEY FEATURES
 • Pre-Click Feed Screening: Displays score badges directly on feed cards, with an optional toggle to subtly dim low-score or sponsored items without breaking the page layout.
