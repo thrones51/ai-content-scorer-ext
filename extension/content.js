@@ -498,100 +498,158 @@ window.__aiScorerReadyPromise.then(function () {
       border-radius: 4px;
       box-shadow: none;
     }
+    @keyframes bdsShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes bdsGoldGlow {
+      0%, 100% {
+        border-color: rgba(235, 185, 82, 0.56);
+        box-shadow: inset 0 1px 0 rgba(255, 226, 148, 0.26), 0 2px 9px rgba(235, 175, 58, 0.18), 0 2px 6px rgba(0, 0, 0, 0.45);
+      }
+      50% {
+        border-color: rgba(251, 206, 102, 0.84);
+        box-shadow: inset 0 1px 0 rgba(255, 236, 176, 0.38), 0 2px 14px rgba(245, 188, 66, 0.34), 0 2px 6px rgba(0, 0, 0, 0.45);
+      }
+    }
     .bds-btn {
-      padding: 1px 6px;
-      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7.5px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
       line-height: 16px;
-      color: #fff;
-      background: rgba(24, 25, 28, 0.82);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      letter-spacing: 0.015em;
+      font-variant-numeric: tabular-nums;
+      color: rgba(244, 244, 248, 0.92);
+      background: linear-gradient(180deg, rgba(34, 36, 43, 0.84) 0%, rgba(16, 17, 22, 0.90) 100%);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       cursor: pointer;
-      transition: all 0.18s ease;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease, opacity 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.34);
       white-space: nowrap;
     }
     .bds-btn:hover {
-      background: #00aeec;
-      border-color: #00aeec;
+      background: linear-gradient(180deg, rgba(50, 53, 64, 0.94) 0%, rgba(24, 26, 33, 0.96) 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(0, 0, 0, 0.44);
       transform: translateY(-1px);
     }
     .bds-btn.bds-loading {
-      background: rgba(0, 174, 236, 0.88);
+      background: linear-gradient(110deg, rgba(24, 28, 38, 0.92) 30%, rgba(56, 68, 92, 0.92) 50%, rgba(24, 28, 38, 0.92) 70%);
+      background-size: 200% 100%;
+      animation: bdsShimmer 1.6s linear infinite;
+      color: #d6e4ff;
+      border-color: rgba(148, 184, 255, 0.42);
+      box-shadow: inset 0 1px 0 rgba(200, 222, 255, 0.20), 0 2px 8px rgba(0, 0, 0, 0.36);
       cursor: wait;
     }
     .bds-btn.bds-error {
-      background: rgba(220, 38, 38, 0.92);
-      border-color: #fca5a5;
+      background: linear-gradient(180deg, rgba(58, 18, 22, 0.92) 0%, rgba(36, 12, 15, 0.95) 100%);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.56);
+      box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.16), 0 2px 8px rgba(0, 0, 0, 0.40);
     }
-    /* 装备稀有度 5 档（暗黑底 + 柔和低饱和边框与文字，克制不抢眼）：灰 < 绿 < 蓝 < 紫 < 金 */
+    /* 装备稀有度 5 档（暗黑液态玻璃 + 左侧 5px 稀有度微光点 + 8.5+ 流金边线）：灰 < 绿 < 蓝 < 紫 < 金 */
+    .bds-btn.bds-score-legend::before,
+    .bds-btn.bds-score-high::before,
+    .bds-btn.bds-score-mid::before,
+    .bds-btn.bds-score-low::before,
+    .bds-btn.bds-score-skip::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
     .bds-btn.bds-score-legend {
-      background: rgba(20, 18, 14, 0.86);
-      color: #e2be70;
-      border: 1px solid rgba(217, 167, 74, 0.58);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(135deg, rgba(38, 29, 13, 0.92) 0%, rgba(18, 15, 10, 0.95) 54%, rgba(44, 33, 14, 0.92) 100%);
+      color: #f3d285;
+      border: 1px solid rgba(235, 185, 82, 0.62);
+      animation: bdsGoldGlow 3.6s ease-in-out infinite;
+    }
+    .bds-btn.bds-score-legend::before {
+      background: #fbbf24;
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.90);
     }
     .bds-btn.bds-score-high {
-      background: rgba(18, 16, 23, 0.86);
-      color: #c7a9e6;
-      border: 1px solid rgba(168, 118, 224, 0.54);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(180deg, rgba(31, 22, 44, 0.90) 0%, rgba(16, 13, 24, 0.94) 100%);
+      color: #d6bcf5;
+      border: 1px solid rgba(180, 134, 238, 0.48);
+      box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.18), 0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+    .bds-btn.bds-score-high::before {
+      background: #c084fc;
+      box-shadow: 0 0 5px rgba(192, 132, 252, 0.72);
     }
     .bds-btn.bds-score-mid {
-      background: rgba(12, 24, 42, 0.88);
-      color: #5eb5ff;
-      border: 1px solid rgba(56, 152, 255, 0.68);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+      background: linear-gradient(180deg, rgba(16, 28, 46, 0.90) 0%, rgba(11, 18, 30, 0.94) 100%);
+      color: #82c6ff;
+      border: 1px solid rgba(74, 160, 255, 0.48);
+      box-shadow: inset 0 1px 0 rgba(130, 198, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.40);
+    }
+    .bds-btn.bds-score-mid::before {
+      background: #60a5fa;
+      box-shadow: 0 0 5px rgba(96, 165, 250, 0.65);
     }
     .bds-btn.bds-score-low {
-      background: rgba(15, 21, 18, 0.84);
-      color: #84c29a;
-      border: 1px solid rgba(82, 172, 118, 0.45);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.40);
+      background: linear-gradient(180deg, rgba(16, 28, 22, 0.88) 0%, rgba(11, 19, 15, 0.93) 100%);
+      color: #8ad1a6;
+      border: 1px solid rgba(88, 182, 128, 0.42);
+      box-shadow: inset 0 1px 0 rgba(138, 209, 166, 0.14), 0 2px 7px rgba(0, 0, 0, 0.38);
+    }
+    .bds-btn.bds-score-low::before {
+      background: #4ade80;
+      box-shadow: 0 0 4px rgba(74, 222, 128, 0.55);
     }
     .bds-btn.bds-score-skip {
-      background: rgba(28, 28, 34, 0.88);
-      color: #c8c8d2;
-      border: 1px solid rgba(180, 180, 192, 0.56);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+      background: linear-gradient(180deg, rgba(32, 33, 38, 0.88) 0%, rgba(20, 21, 25, 0.93) 100%);
+      color: #b8bac4;
+      border: 1px solid rgba(168, 172, 184, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 2px 7px rgba(0, 0, 0, 0.38);
     }
-    /* 鼠标悬停时按对应稀有度明显提亮且保持饱和度（不发白） */
+    .bds-btn.bds-score-skip::before {
+      background: #9ca3af;
+    }
+    /* 鼠标悬停时按对应稀有度细腻提亮 */
     .bds-btn.bds-score-legend:hover {
-      background: rgba(36, 26, 10, 0.96);
-      color: #fcd34d;
+      background: linear-gradient(135deg, rgba(50, 37, 14, 0.96) 0%, rgba(24, 18, 10, 0.97) 54%, rgba(58, 42, 15, 0.96) 100%);
+      color: #fde68a;
       border-color: #fbbf24;
-      box-shadow: 0 2px 12px rgba(245, 180, 60, 0.48);
+      box-shadow: inset 0 1px 0 rgba(254, 240, 186, 0.38), 0 3px 16px rgba(245, 180, 60, 0.44);
     }
     .bds-btn.bds-score-high:hover {
-      background: rgba(32, 18, 48, 0.96);
-      color: #d8b4fe;
+      background: linear-gradient(180deg, rgba(42, 26, 62, 0.96) 0%, rgba(22, 16, 34, 0.97) 100%);
+      color: #e9d5ff;
       border-color: #c084fc;
-      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.45);
+      box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.28), 0 3px 14px rgba(168, 85, 247, 0.38);
     }
     .bds-btn.bds-score-mid:hover {
-      background: rgba(14, 30, 54, 0.95);
-      color: #7cc6ff;
-      border-color: #3fa4ff;
-      box-shadow: 0 2px 10px rgba(56, 152, 255, 0.38);
+      background: linear-gradient(180deg, rgba(20, 38, 66, 0.96) 0%, rgba(13, 23, 40, 0.97) 100%);
+      color: #bae0ff;
+      border-color: #60a5fa;
+      box-shadow: inset 0 1px 0 rgba(186, 224, 255, 0.24), 0 3px 12px rgba(56, 152, 255, 0.32);
     }
     .bds-btn.bds-score-low:hover {
-      background: rgba(15, 30, 22, 0.95);
-      color: #7cd4a2;
-      border-color: rgba(62, 184, 122, 0.88);
-      box-shadow: 0 2px 9px rgba(34, 197, 94, 0.28);
+      background: linear-gradient(180deg, rgba(20, 38, 28, 0.95) 0%, rgba(13, 24, 18, 0.97) 100%);
+      color: #bbf7d0;
+      border-color: rgba(74, 222, 128, 0.78);
+      box-shadow: inset 0 1px 0 rgba(187, 247, 208, 0.22), 0 3px 11px rgba(34, 197, 94, 0.24);
     }
     .bds-btn.bds-score-skip:hover {
-      background: rgba(42, 42, 52, 0.96);
+      background: linear-gradient(180deg, rgba(44, 46, 54, 0.96) 0%, rgba(28, 29, 35, 0.97) 100%);
       color: #f4f4f5;
-      border-color: #d4d4d8;
-      box-shadow: 0 2px 10px rgba(212, 212, 216, 0.28);
+      border-color: rgba(212, 212, 216, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.42);
     }
     /* 播放页标题旁徽章进一步降噪，不打扰观影，悬停恢复清晰 */
     .bds-inline-wrap .bds-btn {
-      opacity: 0.72;
-      box-shadow: none;
+      opacity: 0.82;
     }
     .bds-inline-wrap .bds-btn:hover {
       opacity: 1;
@@ -658,18 +716,22 @@ window.__aiScorerReadyPromise.then(function () {
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      background: #18191c;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, rgba(36, 38, 46, 0.88) 0%, rgba(18, 19, 24, 0.94) 100%);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      color: rgba(244, 244, 248, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 13px;
       line-height: 1;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      transition: background 0.18s ease, border-color 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.34);
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .bds-dock-toggle:hover {
-      background: #00aeec;
-      border-color: #00aeec;
+      background: linear-gradient(180deg, rgba(52, 56, 68, 0.95) 0%, rgba(28, 30, 38, 0.97) 100%);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 14px rgba(0, 0, 0, 0.44);
     }
     /* 设置与 AI 评分并排，整行宽度与扫描按钮一致 */
     .bds-dock-row {
@@ -804,30 +866,42 @@ window.__aiScorerReadyPromise.then(function () {
     .bds-fab {
       flex: 1;
       min-width: 0;
-      padding: 0 5px;
+      padding: 0 8px;
       height: 30px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       white-space: nowrap;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: #18191c;
-      color: #fff;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, rgba(36, 38, 46, 0.88) 0%, rgba(18, 19, 24, 0.94) 100%);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      color: rgba(244, 244, 248, 0.94);
       font-size: 11px;
       font-weight: 600;
+      letter-spacing: 0.02em;
       cursor: grab;
       touch-action: none;
       user-select: none;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
-      transition: background 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(0, 0, 0, 0.38);
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .bds-fab svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      opacity: 0.9;
     }
     .bds-fab:active {
       cursor: grabbing;
     }
     .bds-fab:hover {
-      background: #00aeec;
-      border-color: #00aeec;
+      background: linear-gradient(180deg, rgba(52, 56, 68, 0.95) 0%, rgba(28, 30, 38, 0.97) 100%);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 16px rgba(0, 0, 0, 0.46);
     }
     .bds-scan-btn {
       width: 102px;
@@ -1173,30 +1247,83 @@ window.__aiScorerReadyPromise.then(function () {
     .bds-rank-pill {
       display: inline-flex;
       align-items: center;
-      padding: 1px 6px;
-      border-radius: 5px;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
+      line-height: 15px;
+      letter-spacing: 0.015em;
+      font-variant-numeric: tabular-nums;
       color: #fff;
       white-space: nowrap;
     }
-    .bds-rank-pill.bds-score-legend { background: rgba(217, 167, 74, 0.12); color: #e2be70; border: 1px solid rgba(217, 167, 74, 0.50); }
-    .bds-rank-pill.bds-score-high { background: rgba(168, 118, 224, 0.12); color: #c7a9e6; border: 1px solid rgba(168, 118, 224, 0.48); }
-    .bds-rank-pill.bds-score-mid { background: rgba(56, 152, 255, 0.14); color: #5eb5ff; border: 1px solid rgba(56, 152, 255, 0.58); }
-    .bds-rank-pill.bds-score-low { background: rgba(82, 172, 118, 0.10); color: #84c29a; border: 1px solid rgba(82, 172, 118, 0.40); }
-    .bds-rank-pill.bds-score-skip { background: rgba(168, 168, 180, 0.14); color: #c8c8d2; border: 1px solid rgba(180, 180, 192, 0.52); }
+    .bds-rank-pill::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .bds-rank-pill.bds-score-legend {
+      background: linear-gradient(135deg, rgba(38, 29, 13, 0.92) 0%, rgba(18, 15, 10, 0.95) 54%, rgba(44, 33, 14, 0.92) 100%);
+      color: #f3d285;
+      border: 1px solid rgba(235, 185, 82, 0.62);
+      animation: bdsGoldGlow 3.6s ease-in-out infinite;
+    }
+    .bds-rank-pill.bds-score-legend::before { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.90); }
+    .bds-rank-pill.bds-score-high {
+      background: linear-gradient(180deg, rgba(31, 22, 44, 0.90) 0%, rgba(16, 13, 24, 0.94) 100%);
+      color: #d6bcf5;
+      border: 1px solid rgba(180, 134, 238, 0.48);
+      box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.18);
+    }
+    .bds-rank-pill.bds-score-high::before { background: #c084fc; box-shadow: 0 0 5px rgba(192, 132, 252, 0.72); }
+    .bds-rank-pill.bds-score-mid {
+      background: linear-gradient(180deg, rgba(16, 28, 46, 0.90) 0%, rgba(11, 18, 30, 0.94) 100%);
+      color: #82c6ff;
+      border: 1px solid rgba(74, 160, 255, 0.48);
+      box-shadow: inset 0 1px 0 rgba(130, 198, 255, 0.16);
+    }
+    .bds-rank-pill.bds-score-mid::before { background: #60a5fa; box-shadow: 0 0 5px rgba(96, 165, 250, 0.65); }
+    .bds-rank-pill.bds-score-low {
+      background: linear-gradient(180deg, rgba(16, 28, 22, 0.88) 0%, rgba(11, 19, 15, 0.93) 100%);
+      color: #8ad1a6;
+      border: 1px solid rgba(88, 182, 128, 0.42);
+      box-shadow: inset 0 1px 0 rgba(138, 209, 166, 0.14);
+    }
+    .bds-rank-pill.bds-score-low::before { background: #4ade80; box-shadow: 0 0 4px rgba(74, 222, 128, 0.55); }
+    .bds-rank-pill.bds-score-skip {
+      background: linear-gradient(180deg, rgba(32, 33, 38, 0.88) 0%, rgba(20, 21, 25, 0.93) 100%);
+      color: #b8bac4;
+      border: 1px solid rgba(168, 172, 184, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    .bds-rank-pill.bds-score-skip::before { background: #9ca3af; }
     .bds-rank-open {
-      padding: 1px 6px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: transparent;
+      width: 19px;
+      height: 19px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
       color: #a1a1aa;
-      font-size: 11px;
       cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .bds-rank-open svg {
+      width: 11px;
+      height: 11px;
+      display: block;
     }
     .bds-rank-open:hover {
       color: #fff;
-      border-color: #38bdf8;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.34);
     }
     .bds-rank-name {
       font-size: 12px;
@@ -2727,17 +2854,21 @@ window.__aiScorerReadyPromise.then(function () {
     return null;
   }
 
+  let activeDyFeedId = '';
+  let lastDyFeedScanMsgAt = 0;
+
   function readActiveDyPlayerDom(awemeId) {
     if (!IS_DY) return null;
-    const curId = extractDyId(window.location.href);
+    const curId = extractDyId(window.location.href) || activeDyFeedId;
     if (curId !== awemeId) return null;
 
-    const descEl = document.querySelector('[data-e2e="video-desc"], [data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]');
-    const authorEl = document.querySelector('[data-e2e="feed-video-nickname"], [data-e2e="user-info-nickname"], [data-e2e="video-author-nickname"]');
-    const diggEl = document.querySelector('[data-e2e="video-play-digg"], [data-e2e="detail-video-digg"]');
-    const collectEl = document.querySelector('[data-e2e="video-play-collect"], [data-e2e="detail-video-collect"]');
-    const commentEl = document.querySelector('[data-e2e="video-play-comment"], [data-e2e="detail-video-comment"]');
-    const shareEl = document.querySelector('[data-e2e="video-play-share"], [data-e2e="detail-video-share"]');
+    const scope = document.querySelector('[data-e2e="feed-active-video"]') || document;
+    const descEl = scope.querySelector('[data-e2e="video-desc"], [data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]') || document.querySelector('[data-e2e="video-desc"], [data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]');
+    const authorEl = scope.querySelector('[data-e2e="feed-video-nickname"], [data-e2e="user-info-nickname"], [data-e2e="video-author-nickname"], [data-e2e="video-author-name"]') || document.querySelector('[data-e2e="feed-video-nickname"], [data-e2e="user-info-nickname"], [data-e2e="video-author-nickname"]');
+    const diggEl = scope.querySelector('[data-e2e="video-play-digg"], [data-e2e="detail-video-digg"]') || document.querySelector('[data-e2e="video-play-digg"], [data-e2e="detail-video-digg"]');
+    const collectEl = scope.querySelector('[data-e2e="video-play-collect"], [data-e2e="detail-video-collect"]') || document.querySelector('[data-e2e="video-play-collect"], [data-e2e="detail-video-collect"]');
+    const commentEl = scope.querySelector('[data-e2e="video-play-comment"], [data-e2e="detail-video-comment"]') || document.querySelector('[data-e2e="video-play-comment"], [data-e2e="detail-video-comment"]');
+    const shareEl = scope.querySelector('[data-e2e="video-play-share"], [data-e2e="detail-video-share"]') || document.querySelector('[data-e2e="video-play-share"], [data-e2e="detail-video-share"]');
 
     const desc = (descEl?.textContent || '').replace(/\s+/g, ' ').trim();
     const author = (authorEl?.textContent || '').replace(/^@/, '').replace(/\s+/g, ' ').trim();
@@ -2917,6 +3048,7 @@ window.__aiScorerReadyPromise.then(function () {
     lines.push('1. 区分赛道（含独立商业推广赛道 ad）：knowledge=科普/教程/攻略/书评影评/行业分析；entertainment=搞笑短剧/生活Vlog/沉浸式吃播/影视游戏官方预告片/MV/整活吐槽/日常素人打卡；review_visual=数码/汽车/器材正式横评或画质测试；ad=以商业推广、品牌定制宣传、买手带货或直播专场预热为核心目的的内容。');
     lines.push('2. 商业推广（ad）同样按客观质量打分：广告不等于难看。归入 ad 后请按实际视觉制作、创意趣味与实用参考价值打分——拍得好看、有创意或穿搭/选品参考性强的商业内容可正常给 2.5~3.5/4 分；纯敷衍官宣海报、无实质内容的买链指南/直播清单或乱蹭无关标签的硬广压低至 0.5~1.5/4 分并给 skip。');
     lines.push('3. 明确 ad 边界：借社会热点/焦虑铺垫并在中后段大篇幅植入带货（或视频标签直接带品牌名/产品广告语）的营销号商单，应归入 ad；仅当正片绝大部分为独立干货/娱乐且只顺带插播极简短常规口播恰饭、简介留常规商务邮箱，或影视/游戏官方预告片（含中字搬运）时，才保持原赛道不标 ad。');
+    lines.push(`3.5 时间截断防幻觉：当前日期为 ${new Date().toISOString().slice(0, 10)}，严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻（如新版 GPT/Claude/Gemini/手机/游戏等），就武断判定为“虚构/不存在/虚假噱头”或高 AI 洗稿（is_ai_slop）；请只依据内容本身信息量、制作水准与互动信号客观评估。`);
     if (isXhs) {
       lines.push('4. 小红书图文与真实分享校准：手机备忘录长图、工作流程图、政策表格截图、文字大字报封面、真实生活桌拍与外卖杯贴均属正常图文形态。对实名书评/影评、流程干货、健康生活科普、高评论买前求助帖（核心干货在评论区），以及明确指出缺点/避雷建议或附带具体点单参数的素人饮品/美食分享，切勿仅因点赞少、单张商品实拍或标题带感叹号误判为软广或低质贴。');
       lines.push('5. 小红书 ad（商业推广）与暗广识别：品牌官方海报、门店/专店/代购自卖自夸（如用“蕞/第①”避极限词）、明星/买手直播专场预告（“周年场/特供篇/直播划重点/必看清单/换装预告”）、评论区作者置顶/回复导流“预约/约约/上新/橱窗/直播间”的伪穿搭暗广、单品牌多图带货合集，以及博主主页明确呈现职业买手/带货号属性（如简介带售后/助理/店铺、置顶购买/直播指南、近期密集专场划重点或XX合集）时，该账号下的穿搭展示、通勤/抗冻/氛围感穿搭拼图与选款盘点（无论卡片预览是否有长正文）均应归入 ad；仅当笔记明显是纯旅行/日常生活 Vlog 或纯穿搭原理/技巧教程时，才按 entertainment/knowledge 正常打分。');
@@ -3144,7 +3276,7 @@ window.__aiScorerReadyPromise.then(function () {
               .replace(/["'」』】\s]+$/g, '')
               .replace(/\s+/g, ' ')
               .trim();
-            resolve(txt.slice(0, 48));
+            resolve(txt.slice(0, isEn() ? 140 : 60));
           } catch (e) {
             reject(e);
           }
@@ -3167,12 +3299,13 @@ window.__aiScorerReadyPromise.then(function () {
       }
     });
 
+    const todayStr = new Date().toISOString().slice(0, 10);
     const basePayload = {
       systemInstruction: {
         parts: [{
           text: isEn()
-            ? 'You are a sharp, objective content critic. Based strictly on the provided material and scored category/metrics, output ONE concise English critique sentence (8-18 words): pinpoint the core value, highlight, flaw, or specific sponsored/ad/clickbait/AI-slop trait (e.g. brand plug, pinned promo, clickbait). Output ONLY the sentence itself with no prefix, quotes, or line breaks.'
-            : '你是犀利客观的内容锐评助手。请严格结合提供的素材与已判定的分数/赛道结果，输出一句 12~28 个汉字的中文锐评：直接点出核心看点、干货价值、槽点或具体商业带货/暗广/AI洗稿特征（如植入品牌、置顶预约、蹭无关标签）。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。',
+            ? `You are a sharp, objective content critic. Today is ${todayStr}. Based strictly on the provided material and scored category/metrics, output ONE concise English critique sentence (8-18 words): pinpoint the core value, highlight, flaw, or specific sponsored/ad/clickbait/AI-slop trait. NEVER claim a newly released AI model, software/hardware version, or recent event is "fabricated" or "non-existent" just because it post-dates your training cutoff. Output ONLY the sentence itself with no prefix, quotes, or line breaks.`
+            : `你是犀利客观的内容锐评助手。今天是 ${todayStr}，请严格结合提供的素材与已判定的分数/赛道结果，输出一句 12~28 个汉字的中文锐评：直接点出核心看点、干货价值、槽点或具体商业带货/暗广/AI洗稿特征。严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻就武断指责其“虚构/不存在/虚假噱头”。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。`,
         }],
       },
       contents: [{ role: 'user', parts }],
@@ -3226,6 +3359,7 @@ window.__aiScorerReadyPromise.then(function () {
       '2. 分档基准（0~4分）：2.0=普通可看合格线；2.5=较好，有明显看点或实用参考；3.0=精品；3.5~4.0=极罕见神作。常规无剪辑直播录像与舞台直拍一般不超过 3.0（专业沉浸式吃播/ASMR 的“无加速无剪辑”属于核心看点，不受直播压分限制）。',
       '3. ad（商业推广）内部拉开区分度：已归入 ad 时，不要仅因“是广告”把好内容打成低分！拍得好看、创意足或穿搭/选品参考性强的商业内容可按实际水准给 2.0~3.5 分并给 2x_skim（极精良创意广告可给 deep_study），is_clickbait_or_ad 仅在存在虚假夸大、纯硬广引流或乱蹭无关标签时给高分（0.7~0.95）；纯官宣海报、买链指引、直播清单等无实质内容硬广则压低至 0.5~1.5 分并给 skip。',
       '4. watch_mode：核心赛道分 >= 3.0 给 deep_study；正常可看/下饭/有参考价值的分享或优质广告给 2x_skim；敷衍硬广、恶意标题党、蹭流软文或纯水图给 skip。',
+      `4.5 时间截断防幻觉：今天是 ${new Date().toISOString().slice(0, 10)}，严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻就将其判为“虚构/不存在”或高 is_ai_slop。`,
     ];
     if (isXhs) {
       sysPromptLines.push(
@@ -3463,9 +3597,7 @@ window.__aiScorerReadyPromise.then(function () {
     else if (r.total >= 4.0) btn.classList.add('bds-score-low');
     else btn.classList.add('bds-score-skip');
 
-    btn.textContent = isEn()
-      ? `${r.catMeta.tag} ${r.total} · ${modeTxt}`
-      : `${r.catMeta.tag} ${r.total}分 · ${modeTxt}`;
+    btn.textContent = `${r.catMeta.tag} ${r.total}`;
 
     const isYt = rec.platform === 'yt';
     const isXhs = rec.platform === 'xhs';
@@ -4035,25 +4167,31 @@ window.__aiScorerReadyPromise.then(function () {
     }
   }
 
+  function isAutoScanAllowedBtn(btn) {
+    return Boolean(btn && (btn.dataset.inline !== '1' || btn.dataset.autoFeed === '1'));
+  }
+
   function scheduleAutoDwell(btn) {
     const vid = btn?.dataset?.vid;
-    if (!vid || btn.dataset.inline === '1') return;
+    if (!vid || !isAutoScanAllowedBtn(btn)) return;
     if (!getAutoScanEnabled() || autoScan.pausedByError) return;
     if (autoScan.count >= getAutoScanCap()) return;
     if (autoScan.dwellTimers.has(btn) || autoScan.queuedIds.has(vid)) return;
     const cache = loadCache();
     if (cache[makeCacheKey(PLATFORM, vid)]) return;
 
+    const dwellMs = btn.dataset.autoFeed === '1' ? 1500 : 1200;
     const timer = setTimeout(() => {
       autoScan.dwellTimers.delete(btn);
       if (!btn.isConnected || !getAutoScanEnabled() || autoScan.pausedByError) return;
+      if (btn.dataset.autoFeed === '1' && activeDyFeedId && vid !== activeDyFeedId) return;
       if (autoScan.count >= getAutoScanCap()) return;
       const latest = loadCache();
       if (latest[makeCacheKey(PLATFORM, vid)] || autoScan.queuedIds.has(vid)) return;
       autoScan.queuedIds.add(vid);
       autoScan.queue.push({ vid, btn });
       processAutoQueue();
-    }, 1200);
+    }, dwellMs);
     autoScan.dwellTimers.set(btn, timer);
   }
 
@@ -4079,7 +4217,7 @@ window.__aiScorerReadyPromise.then(function () {
     : null;
 
   function observeAutoBtn(btn) {
-    if (!autoObserver || !btn || btn.dataset.inline === '1' || autoScan.observed.has(btn)) return;
+    if (!autoObserver || !isAutoScanAllowedBtn(btn) || autoScan.observed.has(btn)) return;
     autoScan.observed.add(btn);
     autoObserver.observe(btn);
   }
@@ -4087,7 +4225,7 @@ window.__aiScorerReadyPromise.then(function () {
   function reobserveVisibleButtons() {
     if (!autoObserver) return;
     btnSet.forEach((b) => {
-      if (!b.isConnected || b.dataset.inline === '1') return;
+      if (!b.isConnected || !isAutoScanAllowedBtn(b)) return;
       autoObserver.unobserve(b);
       autoObserver.observe(b);
     });
@@ -4367,12 +4505,29 @@ window.__aiScorerReadyPromise.then(function () {
       const pill = makeEl(
         'span',
         `bds-rank-pill ${scoreCls}`,
-        isEn() ? `${sk.r.catMeta.tag} ${sk.score} · ${modeTxt}` : `${sk.r.catMeta.tag} ${sk.score}分 · ${modeTxt}`
+        `${sk.r.catMeta.tag} ${sk.score} · ${modeTxt}`
       );
       const targetUrl = buildItemUrl(id, snap);
-      const locateBtn = makeEl('button', 'bds-rank-open', L('◎ 定位', '◎ Locate'));
+      const locateBtn = makeEl('button', 'bds-rank-open');
       locateBtn.type = 'button';
       locateBtn.title = L('在当前页面中定位该卡片', 'Scroll to this card on the page');
+      locateBtn.setAttribute('aria-label', locateBtn.title);
+      const locSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      locSvg.setAttribute('viewBox', '0 0 16 16');
+      locSvg.setAttribute('fill', 'none');
+      locSvg.setAttribute('aria-hidden', 'true');
+      const locPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      locPath.setAttribute('d', 'M8 1.5V3.5M8 12.5V14.5M1.5 8H3.5M12.5 8H14.5M12 8A4 4 0 1 1 4 8A4 4 0 0 1 12 8Z');
+      locPath.setAttribute('stroke', 'currentColor');
+      locPath.setAttribute('stroke-width', '1.35');
+      locPath.setAttribute('stroke-linecap', 'round');
+      const locDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      locDot.setAttribute('cx', '8');
+      locDot.setAttribute('cy', '8');
+      locDot.setAttribute('r', '1.4');
+      locDot.setAttribute('fill', 'currentColor');
+      locSvg.append(locPath, locDot);
+      locateBtn.appendChild(locSvg);
       locateBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const liveBtn =
@@ -4918,42 +5073,116 @@ window.__aiScorerReadyPromise.then(function () {
       mountDyCardBadge(root, awemeId, card);
     });
 
-    // 3. 独立播放页（/video/<id>、/note/<id>）及详情弹窗（?modal_id=<id>）行内评分按钮
-    // 按明确优先级找「当前视口可见」的最后一个匹配节点，避免多选择器混排来回跳动；并阻止事件冒泡免得误触播放/暂停
-    const pageDyId = extractDyId(window.location.href);
-    if (pageDyId) {
-      const isVisibleInView = (el) => {
-        if (!el || !el.isConnected) return false;
-        const st = window.getComputedStyle(el);
-        if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 30 && r.height > 10 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
-      };
-      const selectorGroups = [
-        '[data-e2e="video-desc"]',
-        '[data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]',
-        '[data-e2e="feed-video-nickname"], [data-e2e="video-author-name"]'
-      ];
-      let anchor = null;
+    // 3. 独立播放页（/video/<id>、/note/<id>）、详情弹窗（?modal_id=<id>）及全屏推荐流（/?recommend=1 等）行内评分按钮
+    // 按明确优先级找「当前视口可见」的匹配节点，优先锁定 [data-e2e="feed-active-video"]；并阻止事件冒泡免得误触播放/暂停
+    const isVisibleInView = (el) => {
+      if (!el || !el.isConnected) return false;
+      const st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 30 && r.height > 10 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+    };
+    const activeSlide = Array.from(document.querySelectorAll('[data-e2e="feed-active-video"]')).find(isVisibleInView) || null;
+    const selectorGroups = [
+      '[data-e2e="video-desc"]',
+      '[data-e2e="detail-video-info"] h1, [data-e2e="video-info-title"]',
+      '[data-e2e="feed-video-nickname"], [data-e2e="video-author-name"]'
+    ];
+    let anchor = null;
+    const searchRoots = activeSlide ? [activeSlide, document] : [document];
+    for (const root of searchRoots) {
       for (const sel of selectorGroups) {
-        const list = Array.from(document.querySelectorAll(sel)).filter(isVisibleInView);
+        const list = Array.from(root.querySelectorAll(sel)).filter(isVisibleInView);
         if (list.length) {
           anchor = list[list.length - 1];
           break;
         }
       }
-      if (anchor && (anchor.dataset.bdsInjected !== pageDyId || !anchor.querySelector(':scope > .bds-inline-wrap'))) {
+      if (anchor) break;
+    }
+
+    let pageDyId = extractDyId(window.location.href);
+    if (!pageDyId && anchor) {
+      // Tier 2: 读取 MAIN world douyin-hook.js 标注的 data-bds-aweme-id / 原生 DOM 属性 / React Fiber
+      let walkEl = anchor;
+      for (let d = 0; d < 12 && walkEl && !pageDyId; d++) {
+        const attrId =
+          walkEl.getAttribute?.('data-bds-aweme-id') ||
+          walkEl.getAttribute?.('data-aweme-id') ||
+          walkEl.getAttribute?.('data-e2e-vid') ||
+          extractDyId(walkEl.getAttribute?.('href') || '');
+        if (/^\d{15,22}$/.test(attrId)) {
+          pageDyId = attrId;
+          break;
+        }
+        walkEl = walkEl.parentElement;
+      }
+      if (!pageDyId && activeSlide) {
+        const slideAttr = activeSlide.getAttribute('data-bds-aweme-id') || activeSlide.getAttribute('data-aweme-id') || '';
+        if (/^\d{15,22}$/.test(slideAttr)) pageDyId = slideAttr;
+      }
+      if (!pageDyId) {
+        const aw = extractDyAwemeFromFiber(anchor) || (activeSlide ? extractDyAwemeFromFiber(activeSlide) : null);
+        if (aw?.id) pageDyId = aw.id;
+      }
+      // Tier 3: 用当前可见标题 + 作者昵称匹配已拦截的 dyAwemeMap（绕过隔离世界 Fiber 限制）
+      if (!pageDyId && dyAwemeMap.size > 0) {
+        const cleanText = (el) => {
+          if (!el) return '';
+          const clone = el.cloneNode(true);
+          clone.querySelectorAll('.bds-inline-wrap, .bds-badge-wrap').forEach((n) => n.remove());
+          return (clone.textContent || '').replace(/\s+/g, ' ').replace(/展开$|收起$/, '').trim();
+        };
+        const scopeRoot = activeSlide || anchor.closest('[data-e2e="video-play-area"]') || document;
+        const visDescEl = scopeRoot.querySelector('[data-e2e="video-desc"], [data-e2e="video-info-title"]') || anchor;
+        const visAuthorEl = scopeRoot.querySelector('[data-e2e="feed-video-nickname"], [data-e2e="video-author-name"], [data-e2e="video-author-nickname"]');
+        const visDesc = cleanText(visDescEl).replace(/\s+/g, '');
+        const visAuthor = cleanText(visAuthorEl).replace(/^@/, '').replace(/\s+/g, '');
+        if (visDesc.length >= 6 || visAuthor.length >= 2) {
+          const descProbe = visDesc.slice(0, 18);
+          let bestId = '';
+          let bestScore = 0;
+          for (const item of dyAwemeMap.values()) {
+            const itemDesc = String(item.desc || '').replace(/\s+/g, '');
+            const itemAuthor = String(item.author || '').replace(/\s+/g, '');
+            let score = 0;
+            if (visAuthor && itemAuthor && (itemAuthor === visAuthor || itemAuthor.includes(visAuthor) || visAuthor.includes(itemAuthor))) score += 2;
+            if (descProbe.length >= 8 && itemDesc && (itemDesc.includes(descProbe) || visDesc.includes(itemDesc.slice(0, 16)))) score += 3;
+            else if (descProbe.length >= 6 && itemDesc && itemDesc.includes(descProbe.slice(0, 8))) score += 1;
+            if (score > bestScore && score >= 3) {
+              bestScore = score;
+              bestId = item.id;
+            }
+          }
+          if (bestId) pageDyId = bestId;
+        }
+      }
+      // 若仍未解析到，触发 MAIN world douyin-hook.js 立即扫描当前激活播放节点 Fiber
+      if (!pageDyId && Date.now() - lastDyFeedScanMsgAt > 800) {
+        lastDyFeedScanMsgAt = Date.now();
+        try {
+          window.postMessage({ __aiScorerDy: true, type: 'SCAN_ACTIVE_FEED' }, window.location.origin);
+        } catch {}
+      }
+    }
+
+    if (pageDyId && anchor) {
+      activeDyFeedId = pageDyId;
+      const isDyFeedAutoPage = !extractDyId(window.location.href);
+      if (anchor.dataset.bdsInjected !== pageDyId || !anchor.querySelector(':scope > .bds-inline-wrap')) {
         if (!dyAwemeMap.has(pageDyId)) {
           extractDyAwemeFromFiber(anchor);
         }
         anchor.querySelectorAll(':scope > .bds-inline-wrap').forEach((el) => el.remove());
         anchor.dataset.bdsInjected = pageDyId;
         const { wrap, btn } = makeBtn(pageDyId, true);
+        if (isDyFeedAutoPage) btn.dataset.autoFeed = '1';
         ['click', 'mousedown', 'pointerdown'].forEach((ev) => {
           wrap.addEventListener(ev, (e) => e.stopPropagation());
         });
         anchor.appendChild(wrap);
         hydrateBtnFromCache(btn, pageDyId);
+        if (isDyFeedAutoPage) observeAutoBtn(btn);
       }
     }
   }
@@ -5733,8 +5962,18 @@ window.__aiScorerReadyPromise.then(function () {
 
     const fab = makeEl('button', 'bds-fab');
     const autoDot = makeEl('span', 'bds-auto-dot');
-    const fabTxt = makeEl('span', '', L('🎯 评分', '🎯 Score'));
-    fab.append(autoDot, fabTxt);
+    const fabIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    fabIcon.setAttribute('viewBox', '0 0 16 16');
+    fabIcon.setAttribute('fill', 'none');
+    fabIcon.setAttribute('aria-hidden', 'true');
+    const fabPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    fabPath.setAttribute('d', 'M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z');
+    fabPath.setAttribute('stroke', 'currentColor');
+    fabPath.setAttribute('stroke-width', '1.35');
+    fabPath.setAttribute('stroke-linejoin', 'round');
+    fabIcon.appendChild(fabPath);
+    const fabTxt = makeEl('span', '', L('评分', 'Score'));
+    fab.append(autoDot, fabIcon, fabTxt);
     fab.setAttribute('aria-label', L('AI 评分', 'AI Score'));
     fab.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'touch') openDockMenu();

@@ -218,6 +218,62 @@
     if (collected.length) postBatch(collected);
   }
 
+  function findAwemeIdFromFiber(el, maxSteps) {
+    if (!el || typeof el !== 'object') return null;
+    try {
+      const keys = Object.keys(el);
+      const fiberKey = keys.find((k) => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$')) || keys.find((k) => k.startsWith('__reactProps$'));
+      if (!fiberKey) return null;
+      let cur = el[fiberKey];
+      for (let step = 0; step < (maxSteps || 20) && cur; step++) {
+        const props = cur.memoizedProps || cur.pendingProps || cur;
+        if (props && typeof props === 'object') {
+          const cands = [props.awemeInfo, props.aweme, props.item, props.videoInfo, props.cardData, props.awemeDetail, props.data?.aweme_info, props.data?.awemeInfo, props.data?.aweme, props.data];
+          for (const c of cands) {
+            if (c && typeof c === 'object' && (c.aweme_id || c.awemeId)) {
+              const m = normalizeDyAweme(c);
+              if (m) return { id: m.id, item: m };
+            }
+          }
+          const rawId = String(props.awemeId || props.aweme_id || props.itemId || '').trim();
+          if (/^\d{15,22}$/.test(rawId)) return { id: rawId, item: null };
+        }
+        cur = cur.return || null;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+
+  function tagActiveFeedNodes() {
+    try {
+      const collected = [];
+      const nodes = document.querySelectorAll(
+        '[data-e2e="feed-active-video"], [data-e2e="video-desc"], [data-e2e="video-info-title"], [data-e2e="feed-video-nickname"], [data-e2e="video-author-name"], [data-e2e="video-play-area"]'
+      );
+      nodes.forEach((el) => {
+        const st = window.getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') return;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 10 || r.height <= 10 || r.bottom <= 0 || r.top >= window.innerHeight) return;
+        const hit = findAwemeIdFromFiber(el, 26);
+        if (!hit || !hit.id) return;
+        if (el.getAttribute('data-bds-aweme-id') !== hit.id) {
+          el.setAttribute('data-bds-aweme-id', hit.id);
+        }
+        const activeSlide = el.closest('[data-e2e="feed-active-video"]');
+        if (activeSlide && activeSlide.getAttribute('data-bds-aweme-id') !== hit.id) {
+          activeSlide.setAttribute('data-bds-aweme-id', hit.id);
+        }
+        if (hit.item) collected.push(hit.item);
+      });
+      if (collected.length) postBatch(collected);
+    } catch {
+      // ignore
+    }
+  }
+
   function scanGlobalsAndFibers() {
     try {
       const candidates = [window._ROUTER_DATA, window.__INITIAL_STATE__, window.__NEXT_DATA__];
@@ -230,29 +286,19 @@
     try {
       const collected = [];
       document.querySelectorAll('.waterfall-videoCardContainer, .jingxuanVideo, [data-e2e="scroll-list"] > li, [data-e2e="scroll-list"] > div').forEach((el) => {
-        const keys = Object.keys(el);
-        const fiberKey = keys.find((k) => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$')) || keys.find((k) => k.startsWith('__reactProps$'));
-        if (!fiberKey) return;
-        let cur = el[fiberKey];
-        for (let step = 0; step < 16 && cur; step++) {
-          const props = cur.memoizedProps || cur.pendingProps || cur;
-          if (props && typeof props === 'object') {
-            const cands = [props.awemeInfo, props.aweme, props.item, props.videoInfo, props.cardData, props.data?.aweme_info, props.data?.awemeInfo, props.data?.aweme, props.data];
-            for (const c of cands) {
-              if (c && typeof c === 'object' && (c.aweme_id || c.awemeId)) {
-                const m = normalizeDyAweme(c);
-                if (m) collected.push(m);
-                return;
-              }
-            }
+        const hit = findAwemeIdFromFiber(el, 16);
+        if (hit && hit.id) {
+          if (el.getAttribute('data-bds-aweme-id') !== hit.id) {
+            el.setAttribute('data-bds-aweme-id', hit.id);
           }
-          cur = cur.return || null;
+          if (hit.item) collected.push(hit.item);
         }
       });
       if (collected.length) postBatch(collected);
     } catch {
       // ignore
     }
+    tagActiveFeedNodes();
   }
 
   const shouldInspectUrl = (u) => {
@@ -332,6 +378,8 @@
       if (capturedMap.size) {
         postBatch(Array.from(capturedMap.values()));
       }
+    } else if (msg.type === 'SCAN_ACTIVE_FEED') {
+      tagActiveFeedNodes();
     }
   });
 

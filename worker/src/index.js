@@ -133,6 +133,7 @@ function buildServerMetaPrompt(item) {
   lines.push('1. 区分赛道：knowledge=知识科普/教程/攻略/书评影评/行业分析/求助讨论；entertainment=搞笑/Vlog/吃播/预告片/MV/整活/日常素人分享；review_visual=数码/汽车/器材正式横评或画质测试；ad=商业推广/品牌定制/带货/直播预热/暗广引流。');
   lines.push('2. 商业推广（ad）同样按实际观赏性、创意或选品参考价值打分，仅对敷衍硬广、虚假夸大或乱蹭无关标签压低分并给 skip。');
   lines.push('3. 严格区分广告蹭流与 AI 洗稿（AI 洗稿仅限 AI 假图、批量洗稿文案或模板搬运）。');
+  lines.push(`3.5 时间截断防幻觉：今天是 ${new Date().toISOString().slice(0, 10)}，严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻（如新版 GPT/Claude/Gemini/手机/游戏等），就判定为“虚构/不存在/虚假噱头”或高 AI 洗稿（is_ai_slop）。`);
   if (item.platform === 'xhs') {
     lines.push('4. 小红书图文校准：手机备忘录长图、工作流程图、政策/账单/聊天截图、文字大字报封面、真实生活桌拍均属正常图文形态。对日常吐槽、真实截图分享、政策咨询求助帖或观点大字报，切勿仅因文字简短、单张截图或无长正文就误判为软广（is_clickbait_or_ad）或 AI 洗稿（is_ai_slop）。');
   } else if (item.platform === 'dy') {
@@ -501,9 +502,10 @@ async function callDeepSeekCritique(env, item, answers, installId, isPro = false
   const apiKey = resolveDeepSeekKey(env, isPro);
   if (!apiKey) return '';
   const isEn = item.lang === 'en';
+  const todayStr = new Date().toISOString().slice(0, 10);
   const sysPrompt = isEn
-    ? 'You are a sharp, objective content critic. Based strictly on the video/post content itself and the scored metrics, output ONE concise English critique sentence (8-18 words) that matches the given score and recommendation. Never invent claims not in the title/body, never attack the creator based only on an unrelated profile bio, and if clickbait/ad < 35% and category is not ad, do NOT accuse it of selling/shilling. Output ONLY the sentence with no prefix, quotes, or line breaks.'
-    : '你是犀利客观的内容锐评助手。请严格基于单条视频/笔记本身的内容与已判定的分数/建议，输出一句 12~28 个汉字的中文锐评，且语气必须与已判分数和观看建议一致（例如 6 分以上/必看以肯定看点为主、附带简短提醒）。严禁脱离视频内容脑补或仅凭作者主页简介扣帽子；若软广概率 < 35% 且非 ad 赛道，禁止硬说「带货/卖惨引流」。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。';
+    ? `You are a sharp, objective content critic. Today is ${todayStr}. Based strictly on the video/post content itself and the scored metrics, output ONE concise English critique sentence (8-18 words) that matches the given score and recommendation. Never invent claims not in the title/body, never claim a newly released AI model/software/hardware version or recent event is "fabricated" or "non-existent" just because it post-dates your training cutoff, never attack the creator based only on an unrelated profile bio, and if clickbait/ad < 35% and category is not ad, do NOT accuse it of selling/shilling. Output ONLY the sentence with no prefix, quotes, or line breaks.`
+    : `你是犀利客观的内容锐评助手。今天是 ${todayStr}，请严格基于单条视频/笔记本身的内容与已判定的分数/建议，输出一句 12~28 个汉字的中文锐评，且语气必须与已判分数和观看建议一致（例如 6 分以上/必看以肯定看点为主、附带简短提醒）。严禁脱离视频内容脑补、严禁仅因你不认识新发布的 AI 模型/软硬件版本号或近期新闻就指责其「虚构/不存在/虚假噱头」、严禁仅凭作者主页简介扣帽子；若软广概率 < 35% 且非 ad 赛道，禁止硬说「带货/卖惨引流」。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。`;
 
   const a = answers || {};
   const platName = item.platform === 'xhs'
