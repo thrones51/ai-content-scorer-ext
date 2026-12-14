@@ -4,6 +4,7 @@ adding MV3 storage/fetch shims, Douyin MAIN-world bridge, and 3-tier Hosted Tria
 """
 
 import math
+import os
 import re
 import struct
 import sys
@@ -12,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXT_DIR = ROOT / "extension"
-USERSCRIPT = Path("../bilibili-gemini-decision-scorer.user.js")
+USERSCRIPT = Path(os.environ.get("USERSCRIPT_PATH") or (ROOT.parent / "bilibili-gemini-decision-scorer.user.js"))
 
 HOSTED_HELPER_JS = r"""
   const DEFAULT_HOSTED_PROXY_URL = 'https://ai-content-scorer-proxy.your-subdomain.workers.dev';

@@ -1,6 +1,21 @@
+# Internal handoff, memory & local-only docs (NEVER commit to public repo)
+docs/
+HANDOFF.md
+MEMORY.md
+
+# Build & store packaging artifacts
 dist/
+*.zip
+
+# Cloudflare Wrangler & local secrets
 .wrangler/
+.dev.vars
+.env
+.env.*
+
+# OS, backups & caches
+.DS_Store
+*.bak
 __pycache__/
 *.pyc
-.DS_Store
-*.zip
+node_modules/
