@@ -387,8 +387,17 @@ async function verifyProLicense(env, licenseKey) {
   return { isPro: false, isUnlimited: false };
 }
 
-async function callGemini(env, item) {
-  if (!env.GEMINI_API_KEY) {
+function resolveGeminiKey(env, isPro) {
+  return (isPro && env.GEMINI_PRO_API_KEY) || env.GEMINI_API_KEY || '';
+}
+
+function resolveDeepSeekKey(env, isPro) {
+  return (isPro && env.DEEPSEEK_PRO_API_KEY) || env.DEEPSEEK_API_KEY || '';
+}
+
+async function callGemini(env, item, isPro = false) {
+  const apiKey = resolveGeminiKey(env, isPro);
+  if (!apiKey) {
     throw new Error('Server missing GEMINI_API_KEY secret');
   }
   const parts = [{ type: 'text', text: buildServerMetaPrompt(item) }];
@@ -406,7 +415,7 @@ async function callGemini(env, item) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-goog-api-key': env.GEMINI_API_KEY
+      'x-goog-api-key': apiKey
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(18000)
@@ -427,8 +436,9 @@ async function callGemini(env, item) {
   };
 }
 
-async function callDeepSeekFallback(env, item, installId) {
-  if (!env.DEEPSEEK_API_KEY) {
+async function callDeepSeekFallback(env, item, installId, isPro = false) {
+  const apiKey = resolveDeepSeekKey(env, isPro);
+  if (!apiKey) {
     throw new Error('Server missing DEEPSEEK_API_KEY secret');
   }
   const isEn = item.lang === 'en';
@@ -441,7 +451,7 @@ async function callDeepSeekFallback(env, item, installId) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`
+      Authorization: `Bearer ${apiKey}`
     },
     body: JSON.stringify({
       model: env.DEEPSEEK_MODEL || 'deepseek-flash',
@@ -487,8 +497,9 @@ async function callDeepSeekFallback(env, item, installId) {
   };
 }
 
-async function callDeepSeekCritique(env, item, answers, installId) {
-  if (!env.DEEPSEEK_API_KEY) return '';
+async function callDeepSeekCritique(env, item, answers, installId, isPro = false) {
+  const apiKey = resolveDeepSeekKey(env, isPro);
+  if (!apiKey) return '';
   const isEn = item.lang === 'en';
   const sysPrompt = isEn
     ? 'You are a sharp, objective content critic. Based strictly on the video/post content itself and the scored metrics, output ONE concise English critique sentence (8-18 words) that matches the given score and recommendation. Never invent claims not in the title/body, never attack the creator based only on an unrelated profile bio, and if clickbait/ad < 35% and category is not ad, do NOT accuse it of selling/shilling. Output ONLY the sentence with no prefix, quotes, or line breaks.'
@@ -522,7 +533,7 @@ async function callDeepSeekCritique(env, item, answers, installId) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`
+        Authorization: `Bearer ${apiKey}`
       },
       body: JSON.stringify({
         model: env.DEEPSEEK_MODEL || 'deepseek-flash',
@@ -648,20 +659,21 @@ export default {
     }
 
     // 3. Call Gemini primary (+ lightweight DeepSeek text critique), auto-failover to DeepSeek on 429/5xx/error
+    const hasDeepSeek = Boolean(resolveDeepSeekKey(env, isPro));
     let result;
     try {
-      result = await callGemini(env, item);
-      if (env.DEEPSEEK_API_KEY) {
-        const critique = await callDeepSeekCritique(env, item, result.answers, installId);
+      result = await callGemini(env, item, isPro);
+      if (hasDeepSeek) {
+        const critique = await callDeepSeekCritique(env, item, result.answers, installId, isPro);
         if (critique) {
           result.reason = critique;
           result.reasonModel = env.DEEPSEEK_MODEL || 'deepseek-flash';
         }
       }
     } catch (gemErr) {
-      if (env.DEEPSEEK_API_KEY) {
+      if (hasDeepSeek) {
         try {
-          result = await callDeepSeekFallback(env, item, installId);
+          result = await callDeepSeekFallback(env, item, installId, isPro);
         } catch (dsErr) {
           return jsonResp(
             { error: `Primary & fallback failed: ${gemErr.message} | ${dsErr.message}` },
@@ -676,7 +688,7 @@ export default {
 
     // 4. Deduct quota only after scoring succeeds, and write to shared D1 cache (7 days TTL)
     const quota = await commitQuotas(env, isPro, gate.uq, gate.freePool);
-    if (cacheKeyId && (!env.DEEPSEEK_API_KEY || Boolean(result.reason))) {
+    if (cacheKeyId && (!hasDeepSeek || Boolean(result.reason))) {
       ctx.waitUntil(putSharedCache(env, cacheKeyId, result));
     }
 
