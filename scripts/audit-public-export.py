@@ -72,6 +72,14 @@ PATTERNS = [
     ("REAL_PRO_LICENSE", re.compile(r"\bPRO-(?!XXXX)[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})+\b"), "CRITICAL"),
     ("PERSONAL_EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.com|users\.noreply\.github\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "HIGH"),
     ("UUID_OR_D1_ID", re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I), "HIGH"),
+    (
+        "REAL_WORKER_SUBDOMAIN",
+        re.compile(
+            r"\b[A-Za-z0-9-]+\.(?!your-subdomain\.|example\.|your-account\.|placeholder\.|replace-me\.)[A-Za-z0-9-]+\.workers\.dev\b",
+            re.I,
+        ),
+        "HIGH",
+    ),
 ]
 
 
@@ -148,6 +156,11 @@ def audit_directory(root: Path, local_mode: bool) -> int:
                         if pname == "UUID_OR_D1_ID" and local_mode and rel_posix == "worker/wrangler.toml":
                             warnings.append(
                                 f"[LOCAL_ONLY_D1_ID] {rel_posix}:L{lineno} ({redact_match(val)}) — must sanitize before public push"
+                            )
+                            continue
+                        if pname == "REAL_WORKER_SUBDOMAIN" and local_mode:
+                            warnings.append(
+                                f"[LOCAL_ONLY_WORKER_SUBDOMAIN] {rel_posix}:L{lineno} ({redact_match(val)}) — must sanitize to your-subdomain.workers.dev before public push"
                             )
                             continue
                         errors.append(

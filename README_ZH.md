@@ -2,7 +2,7 @@
 
 [English](./README.md) | **简体中文**
 
-单代码库同时支持 **Google Chrome** 与 **Microsoft Edge** 的 Manifest V3 浏览器扩展（当前版本：`v1.9.35`），为 **YouTube、B站（Bilibili）、小红书（RedNote）、抖音（Douyin）** 网页端提供点击前多模态 AI 评分与软广/暗广识别。
+单代码库同时支持 **Google Chrome** 与 **Microsoft Edge** 的 Manifest V3 浏览器扩展（当前版本：`v1.9.36`），为 **YouTube、B站（Bilibili）、小红书（RedNote）、抖音（Douyin）** 网页端提供点击前多模态 AI 评分与软广/暗广识别。
 
 ## 核心特性
 - **4 平台全支持**：YouTube（含 Shorts 悬停/暂停显隐徽章）、B站、小红书（RedNote）、抖音（含 `MAIN` world 网络拦截与 SSR/React Fiber 元数据回传）。
@@ -22,7 +22,7 @@
 
 ## 目录结构
 - `extension/` — 可直接加载与打包上架的 MV3 扩展本体
-  - `manifest.json` — MV3 扩展清单（`default_locale: "en"`，`v1.9.35`）
+  - `manifest.json` — MV3 扩展清单（`default_locale: "en"`，`v1.9.36`）
   - `background.js` — MV3 Service Worker（承接跨域请求与图片抓取）
   - `douyin-hook.js` — 抖音 `MAIN` world `document_start` 钩子
   - `ext-shim.js` — `chrome.storage.local` 预加载与同步桥接层

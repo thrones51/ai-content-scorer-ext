@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./README_ZH.md)
 
-A single-codebase Manifest V3 browser extension for **Google Chrome** and **Microsoft Edge** (current version: `v1.9.35`) that delivers pre-click multimodal AI scoring and undisclosed-ad detection on **YouTube, Bilibili, RedNote (Xiaohongshu), and Douyin**.
+A single-codebase Manifest V3 browser extension for **Google Chrome** and **Microsoft Edge** (current version: `v1.9.36`) that delivers pre-click multimodal AI scoring and undisclosed-ad detection on **YouTube, Bilibili, RedNote (Xiaohongshu), and Douyin**.
 
 ## Key Features
 - **4 Platforms Supported**: YouTube (including hover/pause-revealed Shorts badges), Bilibili, RedNote (Xiaohongshu), and Douyin (with a `MAIN`-world network hook and SSR/React Fiber metadata relay).
@@ -20,7 +20,7 @@ A single-codebase Manifest V3 browser extension for **Google Chrome** and **Micr
 
 ## Repository Structure
 - `extension/` — Ready-to-load and store-ready Manifest V3 extension
-  - `manifest.json` — MV3 manifest (`default_locale: "en"`, `v1.9.35`)
+  - `manifest.json` — MV3 manifest (`default_locale: "en"`, `v1.9.36`)
   - `background.js` — MV3 Service Worker (cross-origin API requests & image fetching)
   - `douyin-hook.js` — Douyin `MAIN`-world `document_start` hook
   - `ext-shim.js` — `chrome.storage.local` preload and sync bridge
