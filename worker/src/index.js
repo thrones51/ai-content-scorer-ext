@@ -47,8 +47,34 @@ function monthKeyUTC() {
   return new Date().toISOString().slice(0, 7);
 }
 
+function stripLoneSurrogates(str) {
+  if (typeof str !== 'string' || !/[\uD800-\uDFFF]/.test(str)) return str;
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      if (i + 1 < str.length) {
+        const next = str.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          out += str[i] + str[i + 1];
+          i++;
+        }
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      // drop unpaired low surrogate
+    } else {
+      out += str[i];
+    }
+  }
+  return out;
+}
+
+function safeJsonStringify(val) {
+  return JSON.stringify(val, (_, v) => (typeof v === 'string' ? stripLoneSurrogates(v) : v));
+}
+
 function clipStr(v, maxLen) {
-  return String(v || '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+  return stripLoneSurrogates(String(v || '').replace(/\s+/g, ' ').trim().slice(0, maxLen));
 }
 
 function sanitizeStructuredInput(body) {
@@ -74,7 +100,7 @@ function sanitizeStructuredInput(body) {
   const tags = Array.isArray(body.tags)
     ? body.tags.slice(0, 12).map((t) => clipStr(t, 32)).filter(Boolean)
     : [];
-  const subtitleText = String(body.subtitleText || '').trim().slice(0, 12000);
+  const subtitleText = stripLoneSurrogates(String(body.subtitleText || '').trim().slice(0, 12000));
   const comments = Array.isArray(body.comments)
     ? body.comments.slice(0, 8).map((c) => clipStr(c, 120)).filter(Boolean)
     : [];
@@ -418,7 +444,7 @@ async function callGemini(env, item, isPro = false) {
       'Content-Type': 'application/json',
       'x-goog-api-key': apiKey
     },
-    body: JSON.stringify(body),
+    body: safeJsonStringify(body),
     signal: AbortSignal.timeout(18000)
   });
 
@@ -454,7 +480,7 @@ async function callDeepSeekFallback(env, item, installId, isPro = false) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`
     },
-    body: JSON.stringify({
+    body: safeJsonStringify({
       model: env.DEEPSEEK_MODEL || 'deepseek-flash',
       thinking: { type: 'disabled' },
       temperature: 0,
@@ -537,7 +563,7 @@ async function callDeepSeekCritique(env, item, answers, installId, isPro = false
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`
       },
-      body: JSON.stringify({
+      body: safeJsonStringify({
         model: env.DEEPSEEK_MODEL || 'deepseek-flash',
         thinking: { type: 'disabled' },
         temperature: 0.2,

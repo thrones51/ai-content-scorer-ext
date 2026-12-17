@@ -78,7 +78,7 @@ HOSTED_HELPER_JS = r"""
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
 
-    const bodyStr = JSON.stringify(payload);
+    const bodyStr = safeJsonStringify(payload);
     const payloadKb = Math.round(bodyStr.length / 1024);
     const t0 = Date.now();
     const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;

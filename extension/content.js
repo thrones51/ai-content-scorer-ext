@@ -1578,7 +1578,7 @@ window.__aiScorerReadyPromise.then(function () {
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
 
-    const bodyStr = JSON.stringify(payload);
+    const bodyStr = safeJsonStringify(payload);
     const payloadKb = Math.round(bodyStr.length / 1024);
     const t0 = Date.now();
     const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
@@ -1769,6 +1769,32 @@ window.__aiScorerReadyPromise.then(function () {
   }
 
   // ==================== 4. 通用辅助工具 ====================
+  function stripLoneSurrogates(str) {
+    if (typeof str !== 'string' || !/[\uD800-\uDFFF]/.test(str)) return str;
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        if (i + 1 < str.length) {
+          const next = str.charCodeAt(i + 1);
+          if (next >= 0xdc00 && next <= 0xdfff) {
+            out += str[i] + str[i + 1];
+            i++;
+          }
+        }
+      } else if (code >= 0xdc00 && code <= 0xdfff) {
+        // drop unpaired low surrogate
+      } else {
+        out += str[i];
+      }
+    }
+    return out;
+  }
+
+  function safeJsonStringify(val) {
+    return JSON.stringify(val, (_, v) => (typeof v === 'string' ? stripLoneSurrogates(v) : v));
+  }
+
   function readBlobRawBase64(blob) {
     return new Promise((resolve) => {
       const mime = /^image\/(jpeg|png|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
@@ -3163,7 +3189,7 @@ window.__aiScorerReadyPromise.then(function () {
       },
     };
 
-    const bodyStr = JSON.stringify(payload);
+    const bodyStr = safeJsonStringify(payload);
     const payloadKb = Math.round(bodyStr.length / 1024);
     const t0 = Date.now();
     const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
@@ -3258,7 +3284,7 @@ window.__aiScorerReadyPromise.then(function () {
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey,
         },
-        data: JSON.stringify(payload),
+        data: safeJsonStringify(payload),
         timeout: 18000,
         onload: (res) => {
           try {
@@ -3391,7 +3417,7 @@ window.__aiScorerReadyPromise.then(function () {
           'Content-Type': 'application/json',
           ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
         },
-        data: JSON.stringify({
+        data: safeJsonStringify({
           model: cfg.model,
           ...(/deepseek\.com/i.test(endpoint) ? { thinking: { type: 'disabled' } } : {}),
           temperature: 0,
