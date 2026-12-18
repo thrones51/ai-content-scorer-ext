@@ -157,7 +157,7 @@ function buildServerMetaPrompt(item) {
   }
   lines.push('【客观评估准则】');
   lines.push('1. 区分赛道：knowledge=知识科普/教程/攻略/书评影评/行业分析/求助讨论；entertainment=搞笑/Vlog/吃播/预告片/MV/整活/日常素人分享；review_visual=数码/汽车/器材正式横评或画质测试；ad=商业推广/品牌定制/带货/直播预热/暗广引流。');
-  lines.push('2. 商业推广（ad）同样按实际观赏性、创意或选品参考价值打分，仅对敷衍硬广、虚假夸大或乱蹭无关标签压低分并给 skip。');
+  lines.push('2. 商业推广（ad）边界与打分：独立娱乐/干货视频（如零食测评、科普、游戏、Vlog）中插播的 1~2 分钟常规赞助商中插口播恰饭（如二手手机/转转、外设、APP、VPN 等，即便出现在字幕抽样段里）仍应保留原赛道，不标 ad；只有整条视频围绕单一金主定制、全程带货或营销号借焦虑铺垫专程卖货的才归 ad。归入 ad 后同样按实际观赏性、创意或选品参考价值打分，仅对敷衍硬广、虚假夸大或乱蹭无关标签压低分并给 skip。');
   lines.push('3. 严格区分广告蹭流与 AI 洗稿（AI 洗稿仅限 AI 假图、批量洗稿文案或模板搬运）。');
   lines.push(`3.5 时间截断防幻觉：今天是 ${new Date().toISOString().slice(0, 10)}，严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻（如新版 GPT/Claude/Gemini/手机/游戏等），就判定为“虚构/不存在/虚假噱头”或高 AI 洗稿（is_ai_slop）。`);
   if (item.platform === 'xhs') {
@@ -188,7 +188,7 @@ function buildServerQuestions(isXhs) {
         knowledge: '知识科普、教程实操、深度解析、技术开发、书评影评、行业分析、政策/实用攻略或求助讨论',
         entertainment: '搞笑短剧、Vlog、吃播、影视游戏官方预告、MV、二创整活、日常素人打卡与生活吐槽',
         review_visual: '数码/汽车/器材正式横评对比、开箱实测、旅拍大片或专业摄影调色解析',
-        ad: '以商业推广、品牌定制宣传、买手带货、直播专场预热或评论区导流暗广为核心目的的内容'
+        ad: isXhs ? '以商业推广、品牌定制宣传、买手带货、直播专场预热或评论区导流暗广为核心目的的内容' : '以商业推广、品牌定制宣传、全程带货或营销号专程卖货为核心目的的内容（独立正片中的 1~2 分钟常规中插口播恰饭不算此类，应保留原赛道）'
       }
     },
     is_clickbait_or_ad: {
@@ -530,8 +530,8 @@ async function callDeepSeekCritique(env, item, answers, installId, isPro = false
   const isEn = item.lang === 'en';
   const todayStr = new Date().toISOString().slice(0, 10);
   const sysPrompt = isEn
-    ? `You are a sharp, objective content critic. Today is ${todayStr}. Based strictly on the video/post content itself and the scored metrics, output ONE concise English critique sentence (8-18 words) that matches the given score and recommendation. Never invent claims not in the title/body, never claim a newly released AI model/software/hardware version or recent event is "fabricated" or "non-existent" just because it post-dates your training cutoff, never attack the creator based only on an unrelated profile bio, and if clickbait/ad < 35% and category is not ad, do NOT accuse it of selling/shilling. Output ONLY the sentence with no prefix, quotes, or line breaks.`
-    : `你是犀利客观的内容锐评助手。今天是 ${todayStr}，请严格基于单条视频/笔记本身的内容与已判定的分数/建议，输出一句 12~28 个汉字的中文锐评，且语气必须与已判分数和观看建议一致（例如 6 分以上/必看以肯定看点为主、附带简短提醒）。严禁脱离视频内容脑补、严禁仅因你不认识新发布的 AI 模型/软硬件版本号或近期新闻就指责其「虚构/不存在/虚假噱头」、严禁仅凭作者主页简介扣帽子；若软广概率 < 35% 且非 ad 赛道，禁止硬说「带货/卖惨引流」。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。`;
+    ? `You are a sharp, objective content critic. Today is ${todayStr}. Based strictly on the video/post content itself and the scored metrics, output ONE concise English critique sentence (8-18 words) that matches the given score and recommendation. For non-ad videos with a normal mid-roll sponsor read, focus on the main content and at most briefly note the mid-roll sponsor rather than calling the whole video a commercial. Never invent claims not in the title/body, never claim a newly released AI model/software/hardware version or recent event is "fabricated" or "non-existent" just because it post-dates your training cutoff, never attack the creator based only on an unrelated profile bio, and if clickbait/ad < 35% and category is not ad, do NOT accuse it of selling/shilling. Output ONLY the sentence with no prefix, quotes, or line breaks.`
+    : `你是犀利客观的内容锐评助手。今天是 ${todayStr}，请严格基于单条视频/笔记本身的内容与已判定的分数/建议，输出一句 12~28 个汉字的中文锐评，且语气必须与已判分数和观看建议一致（例如 6 分以上/必看以肯定看点为主、附带简短提醒）。对于非 ad 赛道的独立正片若仅含常规中插恰饭（如二手手机/外设/APP口播），以点评正片本身为主、最多顺带一句「含中插恰饭」，切勿说成「借XX之名强行植入/实质仍是商业带货」。严禁脱离视频内容脑补、严禁仅因你不认识新发布的 AI 模型/软硬件版本号或近期新闻就指责其「虚构/不存在/虚假噱头」、严禁仅凭作者主页简介扣帽子；若软广概率 < 35% 且非 ad 赛道，禁止硬说「带货/卖惨引流」。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。`;
 
   const a = answers || {};
   const platName = item.platform === 'xhs'

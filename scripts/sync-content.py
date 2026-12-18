@@ -73,7 +73,7 @@ HOSTED_HELPER_JS = r"""
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.35',
+      'X-Client-Version': '1.9.37',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
@@ -539,6 +539,10 @@ def write_content_js(src: str):
         "      const watchKeys = [SK.engine, SK.geminiKey, SK.oaiUrl, SK.oaiModel, SK.oaiKey, SK.licenseKey, SK.hostedUrl, SK.lang];\n"
         "      if (watchKeys.some((k) => Object.prototype.hasOwnProperty.call(changes, k))) {\n"
         "        syncDockFromStorage();\n"
+        "      }\n"
+        "      if (Object.prototype.hasOwnProperty.call(changes, SK.cache)) {\n"
+        "        updateCacheCountUI();\n"
+        "        refreshAllRenderedCards();\n"
         "      }\n"
         "    };\n"
         "    const openDockMenu = () => {\n"

@@ -1573,7 +1573,7 @@ window.__aiScorerReadyPromise.then(function () {
     const headers = {
       'Content-Type': 'application/json',
       'X-Install-Id': getInstallId(),
-      'X-Client-Version': '1.9.35',
+      'X-Client-Version': '1.9.37',
     };
     const lic = getLicenseKey();
     if (lic) headers['X-License-Key'] = lic;
@@ -3073,7 +3073,7 @@ window.__aiScorerReadyPromise.then(function () {
     lines.push('【客观评估准则】');
     lines.push('1. 区分赛道（含独立商业推广赛道 ad）：knowledge=科普/教程/攻略/书评影评/行业分析；entertainment=搞笑短剧/生活Vlog/沉浸式吃播/影视游戏官方预告片/MV/整活吐槽/日常素人打卡；review_visual=数码/汽车/器材正式横评或画质测试；ad=以商业推广、品牌定制宣传、买手带货或直播专场预热为核心目的的内容。');
     lines.push('2. 商业推广（ad）同样按客观质量打分：广告不等于难看。归入 ad 后请按实际视觉制作、创意趣味与实用参考价值打分——拍得好看、有创意或穿搭/选品参考性强的商业内容可正常给 2.5~3.5/4 分；纯敷衍官宣海报、无实质内容的买链指南/直播清单或乱蹭无关标签的硬广压低至 0.5~1.5/4 分并给 skip。');
-    lines.push('3. 明确 ad 边界：借社会热点/焦虑铺垫并在中后段大篇幅植入带货（或视频标签直接带品牌名/产品广告语）的营销号商单，应归入 ad；仅当正片绝大部分为独立干货/娱乐且只顺带插播极简短常规口播恰饭、简介留常规商务邮箱，或影视/游戏官方预告片（含中字搬运）时，才保持原赛道不标 ad。');
+    lines.push('3. 明确 ad 边界：整条视频围绕单一金主定制、全程带货专场，或借社会热点/焦虑铺垫并在中后段大篇幅植入带货（或视频标签直接带品牌名/产品广告语）的营销号商单，才归入 ad；对于 B站/YouTube 独立正片（如搞笑测评、科普、游戏、Vlog），即使中间插播 1~2 分钟常规赞助商中插口播恰饭（如二手手机/转转、外设、APP、VPN 等，且可能恰好出现在字幕抽样段里），或简介留常规商务邮箱、影视/游戏官方预告片，均应保持原赛道不标 ad。');
     lines.push(`3.5 时间截断防幻觉：当前日期为 ${new Date().toISOString().slice(0, 10)}，严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻（如新版 GPT/Claude/Gemini/手机/游戏等），就武断判定为“虚构/不存在/虚假噱头”或高 AI 洗稿（is_ai_slop）；请只依据内容本身信息量、制作水准与互动信号客观评估。`);
     if (isXhs) {
       lines.push('4. 小红书图文与真实分享校准：手机备忘录长图、工作流程图、政策表格截图、文字大字报封面、真实生活桌拍与外卖杯贴均属正常图文形态。对实名书评/影评、流程干货、健康生活科普、高评论买前求助帖（核心干货在评论区），以及明确指出缺点/避雷建议或附带具体点单参数的素人饮品/美食分享，切勿仅因点赞少、单张商品实拍或标题带感叹号误判为软广或低质贴。');
@@ -3141,7 +3141,7 @@ window.__aiScorerReadyPromise.then(function () {
             review_visual: '仅限数码/汽车/影视器材的正式横评对比、开箱实测、旅拍大片或专业摄影调色解析（纯文字大字报、书评影评、普通买前提问、影视预告与美食饮品打卡均不得归入此类）',
             ad: isXhs
               ? '商业推广、品牌官宣海报、门店/专店/代购引流、明星/买手直播专场预告（周年场/特供篇/划重点/换装预告）、评论区置顶引导预约上新的伪穿搭暗广、单品牌种草带货合集或职业买手号的带货穿搭展示'
-              : '以商业推广或带货为核心目的的视频：品牌定制宣传片/创意广告片（TVC）、全程围绕单一金主产品的恰饭专场、借热点/焦虑铺垫并在中后段大篇幅植入带货的营销号商单（或标签直接含品牌/广告语）、直播带货预告或纯产品推销广告（仅独立正片中极简短的常规口播恰饭、留商务邮箱或影视游戏预告不算此类）',
+              : '以商业推广或带货为核心目的的视频：品牌定制宣传片/创意广告片（TVC）、全程围绕单一金主产品的恰饭专场、借热点/焦虑铺垫并在中后段大篇幅植入带货的营销号商单（或标签直接含品牌/广告语）、直播带货预告或纯产品推销广告（注意：独立娱乐/干货长视频中常见的 1~2 分钟常规中插口播恰饭，如二手手机/转转/外设/VPN/APP 赞助、留商务邮箱或影视游戏预告均不算此类，应保留原赛道）',
           },
         },
         is_clickbait_or_ad: {
@@ -3330,8 +3330,8 @@ window.__aiScorerReadyPromise.then(function () {
       systemInstruction: {
         parts: [{
           text: isEn()
-            ? `You are a sharp, objective content critic. Today is ${todayStr}. Based strictly on the provided material and scored category/metrics, output ONE concise English critique sentence (8-18 words): pinpoint the core value, highlight, flaw, or specific sponsored/ad/clickbait/AI-slop trait. NEVER claim a newly released AI model, software/hardware version, or recent event is "fabricated" or "non-existent" just because it post-dates your training cutoff. Output ONLY the sentence itself with no prefix, quotes, or line breaks.`
-            : `你是犀利客观的内容锐评助手。今天是 ${todayStr}，请严格结合提供的素材与已判定的分数/赛道结果，输出一句 12~28 个汉字的中文锐评：直接点出核心看点、干货价值、槽点或具体商业带货/暗广/AI洗稿特征。严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻就武断指责其“虚构/不存在/虚假噱头”。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。`,
+            ? `You are a sharp, objective content critic. Today is ${todayStr}. Based strictly on the provided material and scored category/metrics, output ONE concise English critique sentence (8-18 words): pinpoint the core value, highlight, flaw, or specific sponsored/ad/clickbait/AI-slop trait. For non-ad videos with a normal mid-roll sponsor read, focus on the main content and at most briefly note the mid-roll sponsor rather than calling the whole video a commercial. NEVER claim a newly released AI model, software/hardware version, or recent event is "fabricated" or "non-existent" just because it post-dates your training cutoff. Output ONLY the sentence itself with no prefix, quotes, or line breaks.`
+            : `你是犀利客观的内容锐评助手。今天是 ${todayStr}，请严格结合提供的素材与已判定的分数/赛道结果，输出一句 12~28 个汉字的中文锐评：直接点出核心看点、干货价值、槽点或具体商业带货/暗广/AI洗稿特征。对于非 ad 赛道的独立正片若仅含常规中插恰饭（如二手手机/外设/APP口播），应以点评正片本身为主、最多顺带一句「含中插恰饭」，切勿将其说成「借XX之名强行植入/实质仍是商业带货」。严禁仅因你不认识新发布的 AI 模型、软硬件版本号或近期新闻就武断指责其“虚构/不存在/虚假噱头”。只输出这一句话本身，不要加“锐评：”前缀、引号或换行。`,
         }],
       },
       contents: [{ role: 'user', parts }],
@@ -3381,7 +3381,7 @@ window.__aiScorerReadyPromise.then(function () {
         : '{"content_category":"knowledge|entertainment|review_visual|ad","is_clickbait_or_ad":0~1,"is_ai_slop":0~1,"info_density":0~4,"entertainment_value":0~4,"production_quality":0~4,"watch_mode":"deep_study|2x_skim|skip","reason":"25字以内中文锐评"}',
       ...(isEn() ? ['IMPORTANT: Write the "reason" field in concise English (8-18 words).'] : []),
       '【打分标尺（支持 0.5 步进，如 2.5 / 3.0）】',
-      '1. 赛道归类：knowledge=科普/教程/流程图/攻略指南/书评影评/时政财经历史解析/健康科普/带实测讨论的数码问答；entertainment=游戏实况/舞台直拍/沉浸式吃播/日常Vlog/素人美食打卡避雷/网文吐槽/搞笑整活/影视游戏官方预告/音乐MV；review_visual=仅限数码硬件/汽车/摄影器材的正式横评对比与画质测试；ad=以商业推广/带货/直播预热为核心目的的内容（含创意广告片、品牌宣传片、恰饭专场、借热点/焦虑铺垫且中后段大篇幅植入或标签含品牌广告语的商单、买手带货穿搭与官方海报；仅独立正片中极简短的常规口播恰饭保持原赛道）。',
+      '1. 赛道归类：knowledge=科普/教程/流程图/攻略指南/书评影评/时政财经历史解析/健康科普/带实测讨论的数码问答；entertainment=游戏实况/舞台直拍/沉浸式吃播/日常Vlog/素人美食打卡避雷/网文吐槽/搞笑整活/影视游戏官方预告/音乐MV；review_visual=仅限数码硬件/汽车/摄影器材的正式横评对比与画质测试；ad=以商业推广/带货/直播预热为核心目的的内容（含创意广告片、品牌宣传片、恰饭专场、借热点/焦虑铺垫且中后段大篇幅植入或标签含品牌广告语的商单、买手带货穿搭与官方海报；独立娱乐/干货正片中插播的 1~2 分钟常规赞助商口播恰饭如二手手机/转转/外设/VPN/APP 保持原赛道不标 ad）。',
       '2. 分档基准（0~4分）：2.0=普通可看合格线；2.5=较好，有明显看点或实用参考；3.0=精品；3.5~4.0=极罕见神作。常规无剪辑直播录像与舞台直拍一般不超过 3.0（专业沉浸式吃播/ASMR 的“无加速无剪辑”属于核心看点，不受直播压分限制）。',
       '3. ad（商业推广）内部拉开区分度：已归入 ad 时，不要仅因“是广告”把好内容打成低分！拍得好看、创意足或穿搭/选品参考性强的商业内容可按实际水准给 2.0~3.5 分并给 2x_skim（极精良创意广告可给 deep_study），is_clickbait_or_ad 仅在存在虚假夸大、纯硬广引流或乱蹭无关标签时给高分（0.7~0.95）；纯官宣海报、买链指引、直播清单等无实质内容硬广则压低至 0.5~1.5 分并给 skip。',
       '4. watch_mode：核心赛道分 >= 3.0 给 deep_study；正常可看/下饭/有参考价值的分享或优质广告给 2x_skim；敷衍硬广、恶意标题党、蹭流软文或纯水图给 skip。',
@@ -5935,6 +5935,10 @@ window.__aiScorerReadyPromise.then(function () {
       const watchKeys = [SK.engine, SK.geminiKey, SK.oaiUrl, SK.oaiModel, SK.oaiKey, SK.licenseKey, SK.hostedUrl, SK.lang];
       if (watchKeys.some((k) => Object.prototype.hasOwnProperty.call(changes, k))) {
         syncDockFromStorage();
+      }
+      if (Object.prototype.hasOwnProperty.call(changes, SK.cache)) {
+        updateCacheCountUI();
+        refreshAllRenderedCards();
       }
     };
     const openDockMenu = () => {
